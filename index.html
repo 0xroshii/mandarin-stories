@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#dde3ee">
+<meta name="description" content="Graded Mandarin micro-stories with a one-pass gist check and a sentence shadowing looper.">
+<meta property="og:title" content="Graded Stories">
+<meta property="og:description" content="30 short Mandarin stories built on the HSK 1 words, with a shadowing looper.">
+<meta property="og:image" content="https://0xroshii.github.io/mandarin-stories/icon.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Graded Stories</title>
+<style>
+:root{color-scheme:light;--bg:#dde3ee;--sheet:#fffefb;--ink:#1f2838;--soft:#566179;--line:#c5cddc;--acc:#2f4fb5;--hot:#c2410c;--ok:#1d7a4f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{font:17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#app.study{padding-bottom:calc(190px + env(safe-area-inset-bottom))}#app.study .line{scroll-margin:12px 0 190px}
+@media(max-width:350px){#app.study{padding-bottom:calc(240px + env(safe-area-inset-bottom))}#app.study .line{scroll-margin-bottom:240px}}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1{font-size:28px;line-height:1.1;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2}h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+a,button{font:inherit;font-weight:700;color:var(--ink);background:var(--sheet);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:6px 14px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+a{display:inline-flex;align-items:center;align-self:flex-start;border-color:var(--ink);background:none;min-height:44px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}.q button:disabled{opacity:1}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;min-height:54px;font-size:19px;width:100%}
+.soft{color:var(--soft);font-size:16px}.small{font-size:14px;color:var(--soft);font-weight:500}
+.card{background:var(--sheet);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.note{background:var(--sheet);border-left:6px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:16px}
+.sheet{background:var(--sheet);border-radius:6px 6px 16px 16px;border-top:12px solid var(--acc);padding:12px 14px 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:center}
+.sheet b{font-size:64px;line-height:.95;color:var(--acc);font-variant-numeric:tabular-nums;grid-row:span 2}.sheet p{color:var(--soft);font-size:16px}
+.story{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:8px 12px}
+.story i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg);font:700 15px/36px system-ui;text-align:center;font-style:normal}
+.story span{flex:1;line-height:1.25}.story small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.story em{flex:none;font-style:normal;font-size:14px;color:var(--soft)}.story em.done{color:var(--ok);border:2px solid var(--ok);border-radius:6px;padding:1px 6px;transform:rotate(-4deg)}
+.top{display:flex;align-items:center;gap:10px}.top b{flex:1;text-align:right;color:var(--soft);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;border-radius:9px;min-height:44px;padding:4px 6px;font-size:14px;line-height:1.15;background:transparent}
+.seg button[aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 2px #0002}
+.lines li{display:flex;gap:6px;align-items:stretch}.lines{list-style:none;display:flex;flex-direction:column;gap:6px}
+.line{display:flex;flex-direction:column;gap:2px;background:var(--sheet);border:2px solid transparent;border-radius:14px;padding:8px 12px;text-align:left;width:100%;font-weight:400;min-height:52px}
+.line.in{border-color:var(--line);background:#eef2fb}.line.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.line .who{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.line .py{font-size:18px;font-weight:700;line-height:1.3}.line .hz{font-size:21px;line-height:1.35}.line .blind{font-size:16px;color:var(--soft);letter-spacing:.3em}.line .blind .small{letter-spacing:0}
+.line .en{font-size:16px;color:var(--soft)}.line .why{font-size:14px;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>button{flex:1 1 auto}
+.entap{flex:none;width:50px;font-size:14px;padding:0;color:var(--soft)}.entap[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.timer{font:700 40px/1 ui-monospace,Menlo,monospace;text-align:center;font-variant-numeric:tabular-nums}
+.q{display:flex;flex-direction:column;gap:6px}.q p{font-weight:700}.q button{text-align:left;font-weight:500}
+.q button[aria-pressed=true]{border-color:var(--acc);background:#eef2fb}.q button.right{border-color:var(--ok);background:#e3f4ea}.q button.wrong{border-color:var(--hot);background:#fbe9e1}
+.words{display:flex;flex-wrap:wrap;gap:6px}.words button{font-weight:500;text-align:left;line-height:1.2}.words button small{display:block;font-size:13px;color:var(--soft)}
+.words button[aria-pressed=true]{border-color:var(--acc);background:#eef2fb}
+#looper{position:fixed;left:0;right:0;bottom:0;background:var(--sheet);border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #0002;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#looper>div{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#looper .what{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+#looper .main{width:auto;min-height:46px;flex-grow:2}#looper .row>button{padding:4px 10px}
+#count{font:700 22px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}#count.hit{color:var(--ok)}
+.tgt{display:flex;align-items:center;gap:4px}.tgt button{min-width:44px;padding:0}.tgt b{min-width:28px;text-align:center}
+#loop.on{background:var(--hot);border-color:var(--hot)}
+label.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}label.chk input{width:22px;height:22px}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--soft)}
+textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<section id="looper" hidden aria-label="Shadowing looper"><div></div></section>
+<audio id="player" preload="auto"></audio>
+<div id="live" role="status" style="position:absolute;left:-9999px"></div>
+<script>const SITE = {"back": "", "audio": "audio/"};</script>
+<script>// One list of missed words, shared by the Mandarin games that are served from the same site.
+// Every game carries an identical copy of this file. The original is in the daily-mandarin repo.
+const Shared = (() => {
+  const KEY = 'mandarin-shared.v1', NAMES = { 'say-it-first': 'Say It First', 'tone-trainer': 'Tone Trainer', 'delivery-run': 'Delivery Run', 'text-back': 'Text Back', 'mandarin-stories': 'Graded Stories' };
+  const day = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  function read() {
+    const out = { words: Object.create(null), days: {} };
+    try {
+      const o = JSON.parse(localStorage.getItem(KEY)) || {};
+      for (const [hz, w] of Object.entries(o.words || {})) if (w && w.n > 0 && typeof w.py === 'string' && typeof w.en === 'string' && NAMES[w.from]) out.words[hz] = { n: Math.min(9, w.n), py: w.py, en: w.en, from: w.from, at: +w.at || 0, seen: w.seen && typeof w.seen === 'object' ? w.seen : {} };
+      for (const [d, list] of Object.entries(o.days || {})) if (Array.isArray(list)) out.days[d] = list.filter(g => NAMES[g]);
+    } catch (e) {}
+    return out;
+  }
+  function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  // ok: true = right, false = missed, null = seen but not judged. Right answers in any game clear a word.
+  function note(game, word, ok) {
+    const o = read(), now = Date.now(); let w = o.words[word.hz];
+    if (!w) { if (ok !== false) return; w = o.words[word.hz] = { n: 0, seen: {} }; }
+    if (ok === false) Object.assign(w, { n: Math.min(9, w.n + 2), py: word.py, en: word.en, from: game, at: now });
+    else if (ok) w.n--;
+    w.seen[game] = now;
+    if (w.n < 1) delete o.words[word.hz];
+    write(o);
+  }
+  // Extra weight for words last missed in a different game. Takes one snapshot, so call it once per round.
+  function boost(game) { const { words } = read(); return hz => { const w = words[hz]; return w && w.from !== game ? Math.min(6, w.n) : 0; }; }
+  // Words missed in another game since this one last asked them, at most once a day. Returns that game's name.
+  function wanted(game) {
+    const { words } = read(), today = day();
+    return hz => { const w = words[hz], seen = w && +w.seen[game] || 0; return w && w.from !== game && w.at > seen && (!seen || day(new Date(seen)) < today) ? NAMES[w.from] : ''; };
+  }
+  function done(game) {
+    const o = read(), list = o.days[day()] || (o.days[day()] = []); if (!list.includes(game)) list.push(game); write(o);
+    try { if (parent !== window) parent.postMessage({ mandarinDone: game }, '*'); } catch (e) {}
+  }
+  return { KEY, NAMES, day, read, write, note, boost, wanted, done };
+})();
+if (typeof module !== 'undefined') module.exports = Shared;
+</script>
+<script>// Roshi-Verse graded micro-stories. 5 levels x 6 stories.
+// Line format: [speaker, hanzi, pinyin, English, note]. Pinyin marks 一/不 tone changes as spoken
+// (yí gè, bú shì); third-tone pairs keep their dictionary tones (nǐ hǎo is said ní hǎo), as in Mandarin Vocabulary.md.
+// Voices: y = zh-CN-YunxiNeural, x = zh-CN-XiaoxiaoNeural.
+const CAST = {
+  N: { name: 'Roshi (narrating)', voice: 'y' },
+  R: { name: 'Roshi', voice: 'y' },
+  M: { name: 'Xiaomei 小美', voice: 'x' },
+  W: { name: 'Server 服务员', voice: 'x' },
+  B: { name: 'Shopkeeper 老板', voice: 'x' },
+  D: { name: 'Driver 司机', voice: 'x' },
+  K: { name: 'Customer 客人', voice: 'x' },
+  G: { name: 'Sister Wang 王姐', voice: 'x' },
+  L: { name: 'Teacher Li 李老师', voice: 'x' }
+};
+const LEVELS = [
+  { n: 1, name: 'First Words', focus: 'HSK 1 S-T-P-V-O, ordering, numbers, cats and dogs, greetings, rescue phrases' },
+  { n: 2, name: 'Out on the Road', focus: 'Delivery runs, directions, prices and time, 会/可以/想/要, 在/正在, 一点儿 vs 有点儿' },
+  { n: 3, name: 'Done Deals', focus: '了 (done deal vs status switch), 过, 没, 的/地/得, 比, hobbies' },
+  { n: 4, name: 'Shenzhen Hustle', focus: '把, 就 vs 才, result/direction/potential complements, WeChat voice notes, Shenzhen hardware' },
+  { n: 5, name: 'Natural Flow', focus: '因为…所以, 虽然…但是, 如果…就, 一边…一边, 除了…以外' }
+];
+const w = (hz, py, en) => ({ hz, py, en });
+const q = (q, a, ok) => ({ q, a, ok });
+const RAW = [
+/* ======================= LEVEL 1 ======================= */
+{ id: 'hello-xiaomei', level: 1, title: '你好，小美', en: 'Hello, Xiaomei', focus: 'Greetings · 你呢？ · 叫什么名字 · 哪国人',
+  bonus: [], words: [w('名字', 'míngzi', 'name'), w('认识', 'rènshi', 'to know (a person)'), w('高兴', 'gāoxìng', 'happy, glad'), w('没关系', 'méi guānxi', 'it’s OK'), w('朋友', 'péngyou', 'friend')],
+  gist: [q('Where is Xiaomei from?', ['China', 'America', 'Japan'], 0), q('What does Roshi say about their Chinese?', ['It’s very good', 'It’s not very good', 'They don’t study it'], 1), q('How does the chat end?', ['They say goodbye', 'They order food', 'They call a taxi'], 0)],
+  lines: [
+  ['R', '你好！', 'Nǐ hǎo!', 'Hi!', '你好: two 3rd tones, so 你 rises in speech (ní hǎo).'],
+  ['M', '你好！你好吗？', 'Nǐ hǎo! Nǐ hǎo ma?', 'Hi! How are you?', '吗 turns a statement into a yes/no question.'],
+  ['R', '我很好，谢谢。你呢？', 'Wǒ hěn hǎo, xièxie. Nǐ ne?', 'I’m good, thanks. And you?', '呢 bounces the question back: “and you?”'],
+  ['M', '我也很好。你叫什么名字？', 'Wǒ yě hěn hǎo. Nǐ jiào shénme míngzi?', 'I’m good too. What’s your name?', '也 (also) goes before the verb or adjective.'],
+  ['R', '我叫Roshi。', 'Wǒ jiào Roshi.', 'I’m Roshi.', '叫 = to be called.'],
+  ['M', '我叫小美。我是中国人。', 'Wǒ jiào Xiǎoměi. Wǒ shì Zhōngguó rén.', 'I’m Xiaomei. I’m Chinese.', 'Country + 人 = person from that country.'],
+  ['M', '你是哪国人？', 'Nǐ shì nǎ guó rén?', 'Where are you from?', 'Question word 哪 sits where the answer goes.'],
+  ['R', '我是美国人。', 'Wǒ shì Měiguó rén.', 'I’m American.', '是 links noun = noun.'],
+  ['M', '你学中文吗？', 'Nǐ xué Zhōngwén ma?', 'Are you learning Chinese?', '学 = study, learn.'],
+  ['R', '学。我的中文不太好。', 'Xué. Wǒ de Zhōngwén bú tài hǎo.', 'Yes. My Chinese isn’t very good.', 'Answer yes by repeating the verb. 不 → bú before 4th-tone 太.'],
+  ['M', '没关系！我们是朋友。', 'Méi guānxi! Wǒmen shì péngyou.', 'No worries! We’re friends.', '没关系 = it’s fine, never mind.'],
+  ['R', '认识你很高兴。', 'Rènshi nǐ hěn gāoxìng.', 'Nice to meet you.', 'Literally “knowing you, very happy.”'],
+  ['M', '我也是。再见！', 'Wǒ yě shì. Zàijiàn!', 'Me too. Bye!', '我也是 = me too.']
+]},
+{ id: 'water-and-beer', level: 1, title: '一杯水，两杯啤酒', en: 'One Water, Two Beers', focus: '请给我 vs 我要 · 杯/碗/个 · 二 vs 两',
+  bonus: [], words: [w('杯', 'bēi', 'cup, glass (measure word)'), w('碗', 'wǎn', 'bowl (measure word)'), w('饺子', 'jiǎozi', 'dumplings'), w('两', 'liǎng', 'two (before measure words)'), w('块', 'kuài', 'yuan (spoken)')],
+  gist: [q('How many people are eating?', ['One', 'Two', 'Three'], 1), q('How many dumplings does Roshi order?', ['Twelve', 'Twenty', 'Two'], 1), q('What gets added at the end?', ['Two beers', 'Two teas', 'More rice'], 0)],
+  lines: [
+  ['W', '你好！你们几个人？', 'Nǐ hǎo! Nǐmen jǐ gè rén?', 'Hi! How many of you?', '几 asks “how many” for small numbers.'],
+  ['R', '两个人。', 'Liǎng gè rén.', 'Two people.', '两, not 二, before a measure word like 个.'],
+  ['W', '请坐。你们喝什么？', 'Qǐng zuò. Nǐmen hē shénme?', 'Please sit. What will you drink?', '什么 sits in the object slot.'],
+  ['R', '请给我一杯水。', 'Qǐng gěi wǒ yì bēi shuǐ.', 'A glass of water, please.', '请给我 + number + measure word + thing. 一 → yì before 1st-tone 杯 (eBay).'],
+  ['M', '我要一杯奶茶。', 'Wǒ yào yì bēi nǎichá.', 'I’ll have a milk tea.', '我要 is its own pattern. Never say 请给我要.'],
+  ['W', '好。你们吃什么？', 'Hǎo. Nǐmen chī shénme?', 'OK. What will you eat?', '吃 = eat, 喝 = drink. Same 什么 slot.'],
+  ['R', '我要一碗米饭和饺子。', 'Wǒ yào yì wǎn mǐfàn hé jiǎozi.', 'I’ll have a bowl of rice and dumplings.', '碗 = bowl. 和 joins nouns only.'],
+  ['W', '饺子很好吃。要多少个？', 'Jiǎozi hěn hǎochī. Yào duōshao gè?', 'The dumplings are great. How many?', '多少 for any amount; 几 for small ones.'],
+  ['R', '二十个。', 'Èrshí gè.', 'Twenty.', '二十 = two tens. 二 inside numbers, 两 before a measure word.'],
+  ['W', '还要什么？', 'Hái yào shénme?', 'Anything else?', '还 = also, still, in addition.'],
+  ['R', '再要两杯啤酒，谢谢！', 'Zài yào liǎng bēi píjiǔ, xièxie!', 'And two beers, thanks!', '两杯 (lyahng bay): the two-drink order from MISTAKES.'],
+  ['W', '好的，一百块。', 'Hǎo de, yìbǎi kuài.', 'Sure, that’s 100 yuan.', '一百 (ee-bye) is not 一杯 (eBay).'],
+  ['R', '好，给你钱。', 'Hǎo, gěi nǐ qián.', 'OK, here’s the money.', '给 + person + thing.']
+]},
+{ id: 'cute-cats', level: 1, title: '这只猫很可爱', en: 'This Cat Is Cute', focus: '这只/那只 · 很可爱 vs 很多 · 六 vs 九',
+  bonus: [], words: [w('可爱', 'kě’ài', 'cute'), w('很多', 'hěn duō', 'many'), w('只', 'zhī', 'measure word for animals'), w('那', 'nà', 'that'), w('喜欢', 'xǐhuan', 'to like')],
+  gist: [q('How many cats does the friend have?', ['Six', 'Nine', 'Two'], 0), q('What is Jiujiu?', ['A cat', 'A dog', 'A friend'], 1), q('What does Roshi think of the animals?', ['Too many', 'Cute', 'Scary'], 1)],
+  lines: [
+  ['N', '今天我在朋友家。', 'Jīntiān wǒ zài péngyou jiā.', 'Today I’m at a friend’s place.', 'Time (今天) goes before or right after the subject.'],
+  ['N', '我朋友有很多猫。', 'Wǒ péngyou yǒu hěn duō māo.', 'My friend has lots of cats.', '很多 = many. No -s on 猫.'],
+  ['M', '你看，这只猫叫小白。', 'Nǐ kàn, zhè zhī māo jiào Xiǎobái.', 'Look, this cat is called Xiaobai.', '这只猫: 这 (zhè, falling) + 只 (zhī, high, level) + noun.'],
+  ['R', '这只猫很可爱！', 'Zhè zhī māo hěn kě’ài!', 'This cat is so cute!', '很可爱 = hěn kě’ài. No duō in here.'],
+  ['M', '那只猫叫六六。', 'Nà zhī māo jiào Liùliù.', 'That cat is called Liuliu.', '那 (nà) = that. 六 = liù, one falling syllable (Leo).'],
+  ['R', '那只猫也很可爱。你有几只猫？', 'Nà zhī māo yě hěn kě’ài. Nǐ yǒu jǐ zhī māo?', 'That one’s cute too. How many cats do you have?', '几只 = how many (animals).'],
+  ['M', '我有六只猫和一只狗。', 'Wǒ yǒu liù zhī māo hé yì zhī gǒu.', 'I have six cats and a dog.', '一 → yì before 1st-tone 只.'],
+  ['R', '六只猫！很多猫！', 'Liù zhī māo! Hěn duō māo!', 'Six cats! That’s a lot of cats!', 'Now 很多 is right: many cats.'],
+  ['M', '你喜欢猫吗？', 'Nǐ xǐhuan māo ma?', 'Do you like cats?', '喜欢 + noun, no 是.'],
+  ['R', '我很喜欢猫，也喜欢狗。', 'Wǒ hěn xǐhuan māo, yě xǐhuan gǒu.', 'I really like cats, and dogs too.', '很喜欢 = really like. 也 goes before the verb.'],
+  ['M', '这只狗叫九九。', 'Zhè zhī gǒu jiào Jiǔjiǔ.', 'This dog is called Jiujiu.', '九 = jiǔ, dipping (Geo). Not 六.'],
+  ['R', '六六是猫，九九是狗。', 'Liùliù shì māo, Jiǔjiǔ shì gǒu.', 'Liuliu is a cat, Jiujiu is a dog.', 'Falling liù vs dipping jiǔ.']
+]},
+{ id: 'how-much', level: 1, title: '多少钱？', en: 'How Much?', focus: '多少钱 · 块 · numbers and 加 · 四 vs 七',
+  bonus: [w('一共', 'yígòng', 'in total')], words: [w('多少钱', 'duōshao qián', 'how much money'), w('苹果', 'píngguǒ', 'apple'), w('牛奶', 'niúnǎi', 'milk'), w('一共', 'yígòng', 'in total'), w('加', 'jiā', 'plus')],
+  gist: [q('Where is Roshi?', ['At a supermarket', 'At a hospital', 'At school'], 0), q('What is the total?', ['24 yuan', '27 yuan', '72 yuan'], 1), q('Which is NOT bought?', ['Apples', 'Bread', 'Beer'], 2)],
+  lines: [
+  ['N', '早上，我去超市买东西。', 'Zǎoshang, wǒ qù chāoshì mǎi dōngxi.', 'In the morning, I go to the supermarket to shop.', 'Verbs chain in order: go → supermarket → buy things.'],
+  ['R', '你好，请问，苹果多少钱？', 'Nǐ hǎo, qǐngwèn, píngguǒ duōshao qián?', 'Hi, excuse me, how much are the apples?', '请问 = may I ask.'],
+  ['B', '一个三块。', 'Yí gè sān kuài.', 'Three yuan each.', '一 → yí before 个 (gè, 4th tone).'],
+  ['R', '我要四个苹果。', 'Wǒ yào sì gè píngguǒ.', 'I want four apples.', '四 sì: falling, flat tongue. Not 十 shí.'],
+  ['B', '四个苹果，十二块。', 'Sì gè píngguǒ, shí’èr kuài.', 'Four apples, 12 yuan.', '十二 = ten-two.'],
+  ['R', '牛奶呢？', 'Niúnǎi ne?', 'And milk?', '呢 asks “what about…?”'],
+  ['B', '牛奶八块。', 'Niúnǎi bā kuài.', 'Milk is 8 yuan.', 'No 是 needed before a price.'],
+  ['R', '我也要牛奶和面包。', 'Wǒ yě yào niúnǎi hé miànbāo.', 'I’ll take milk and bread too.', '也 before the verb: I also want…'],
+  ['B', '面包七块。一共二十七块。', 'Miànbāo qī kuài. Yígòng èrshíqī kuài.', 'Bread is 7. That’s 27 in total.', 'Bonus word 一共 = in total.'],
+  ['R', '二十七？不是二十四？', 'Èrshíqī? Bú shì èrshísì?', 'Twenty-seven? Not twenty-four?', '七 qī (level) vs 四 sì (falling). 不是 → bú shì.'],
+  ['B', '是二十七：十二加八，再加七。', 'Shì èrshíqī: shí’èr jiā bā, zài jiā qī.', 'It’s 27: twelve plus eight, plus seven.', '加 jiā (high, level) = plus. 减 jiǎn = minus.'],
+  ['R', '对，对。谢谢！', 'Duì, duì. Xièxie!', 'Right, right. Thanks!', '对 = right, correct.'],
+  ['B', '不客气！', 'Bú kèqi!', 'You’re welcome!', '不 → bú before 4th-tone 客.']
+]},
+{ id: 'taxi-slowly', level: 1, title: '请说慢一点', en: 'Slower, Please', focus: 'Rescue phrases · 我的中文不太好 · 再说一遍 · 什么意思',
+  bonus: [w('送', 'sòng', 'to deliver'), w('外卖', 'wàimài', 'takeout')], words: [w('慢', 'màn', 'slow'), w('再说一遍', 'zài shuō yíbiàn', 'say it again'), w('意思', 'yìsi', 'meaning'), w('前边', 'qiánbian', 'in front'), w('工作', 'gōngzuò', 'job, to work')],
+  gist: [q('Who is Roshi talking to?', ['A taxi driver', 'A teacher', 'A waiter'], 0), q('What is Roshi’s job?', ['Student', 'Food delivery', 'Doctor'], 1), q('What does 到了 mean here?', ['We’re here', 'Too expensive', 'Goodbye'], 0)],
+  lines: [
+  ['D', '你好！去哪儿？', 'Nǐ hǎo! Qù nǎr?', 'Hi! Where to?', '哪儿 = where (northern 儿 sound).'],
+  ['R', '你好！我去学校。', 'Nǐ hǎo! Wǒ qù xuéxiào.', 'Hi! To the school, please.', '去 + place, no “to” needed.'],
+  ['D', '学校前边还是后边？', 'Xuéxiào qiánbian háishi hòubian?', 'Front or back of the school?', '还是 = “or” in questions.'],
+  ['R', '对不起，我的中文不太好。', 'Duìbuqǐ, wǒ de Zhōngwén bú tài hǎo.', 'Sorry, my Chinese isn’t great.', 'Disarm early: it gets people to slow down.'],
+  ['R', '你可以说慢一点吗？', 'Nǐ kěyǐ shuō màn yìdiǎn ma?', 'Could you speak a bit slower?', 'Rescue phrase #1. 一点 → yìdiǎn.'],
+  ['D', '好！学校，前边，还是，后边？', 'Hǎo! Xuéxiào, qiánbian, háishi, hòubian?', 'Sure! School, front, or, back?', 'Slowed down, word by word: the rescue phrase worked.'],
+  ['R', '前边。谢谢！', 'Qiánbian. Xièxie!', 'The front. Thanks!', 'Answer with just the word you need.'],
+  ['D', '你是学生吗？', 'Nǐ shì xuésheng ma?', 'Are you a student?', '是 links two nouns: you = student?'],
+  ['R', '不是。我送外卖。', 'Bú shì. Wǒ sòng wàimài.', 'No. I deliver takeout.', 'Bonus: 送外卖 = deliver takeout.'],
+  ['D', '什么？你可以再说一遍吗？', 'Shénme? Nǐ kěyǐ zài shuō yíbiàn ma?', 'What? Can you say that again?', 'Rescue phrase #2, from the other side.'],
+  ['R', '送，外卖。我送外卖。', 'Sòng, wàimài. Wǒ sòng wàimài.', 'De-liv-er-y. I deliver food.', 'Echo slowly instead of switching to English.'],
+  ['D', '好，到了！', 'Hǎo, dào le!', 'OK, we’re here!', '到了 = arrived (state change 了).'],
+  ['R', '“到了”是什么意思？', '“Dào le” shì shénme yìsi?', 'What does “dào le” mean?', 'Rescue phrase #3.'],
+  ['D', '就是我们到学校了！', 'Jiù shì wǒmen dào xuéxiào le!', 'It means we’re at the school!', '就是 = that is, it means.']
+]},
+{ id: 'ice-cream-day', level: 1, title: '我喜欢冰淇淋', en: 'I Like Ice Cream', focus: '喜欢/不喜欢 · 汽水 vs 气泡水 vs 苏打水 · 巧克力冰淇淋',
+  bonus: [w('一样', 'yíyàng', 'the same')], words: [w('汽水', 'qìshuǐ', 'soda'), w('气泡水', 'qìpào shuǐ', 'sparkling water'), w('苏打水', 'sūdá shuǐ', 'soda water'), w('冰淇淋', 'bīngqílín', 'ice cream'), w('巧克力', 'qiǎokèlì', 'chocolate')],
+  gist: [q('What’s the weather like?', ['Hot', 'Cold', 'Snowing'], 0), q('What does Xiaomei drink?', ['Coke', 'Sparkling water', 'Beer'], 1), q('What flavour ice cream do they get?', ['Chocolate', 'Green tea', 'Milk'], 0)],
+  lines: [
+  ['N', '今天很热。', 'Jīntiān hěn rè.', 'It’s hot today.', 'Adjectives need 很, not 是.'],
+  ['N', '我和小美去商店。', 'Wǒ hé Xiǎoměi qù shāngdiàn.', 'Xiaomei and I go to a shop.', '我和小美 = Xiaomei and I. 和 joins nouns.'],
+  ['M', '你喝什么？', 'Nǐ hē shénme?', 'What are you drinking?', '喝 hē = drink.'],
+  ['R', '我喜欢可口可乐。', 'Wǒ xǐhuan Kěkǒu Kělè.', 'I like Coca-Cola.', 'Tones 3-3-3-4, not four falling tones.'],
+  ['M', '我不喜欢汽水。我喝气泡水。', 'Wǒ bù xǐhuan qìshuǐ. Wǒ hē qìpào shuǐ.', 'I don’t like soda. I drink sparkling water.', '汽水 = soda; 气泡水 = sparkling water.'],
+  ['R', '气泡水是苏打水吗？', 'Qìpào shuǐ shì sūdá shuǐ ma?', 'Is sparkling water soda water?', 'A 是 B 吗？ = Is A B?'],
+  ['M', '不是，不一样。', 'Bú shì, bù yíyàng.', 'No, they’re not the same.', 'Bonus: 一样 = the same. 不 stays bù before yí.'],
+  ['R', '你吃冰淇淋吗？', 'Nǐ chī bīngqílín ma?', 'Do you want ice cream?', '冰淇淋 ends in lín: hold the -n.'],
+  ['M', '吃！我要一个巧克力冰淇淋。', 'Chī! Wǒ yào yí gè qiǎokèlì bīngqílín.', 'Yes! I want a chocolate ice cream.', '巧克力 = 3-4-4.'],
+  ['R', '我也要。请给我两个巧克力冰淇淋。', 'Wǒ yě yào. Qǐng gěi wǒ liǎng gè qiǎokèlì bīngqílín.', 'Me too. Two chocolate ice creams, please.', '两个 before the noun.'],
+  ['B', '好的，三十块。', 'Hǎo de, sānshí kuài.', 'Sure, 30 yuan.', '好的 = sure, OK (service reply).'],
+  ['R', '太好吃了！', 'Tài hǎochī le!', 'So good!', '太…了 = so / too … (excited).']
+]},
+/* ======================= LEVEL 2 ======================= */
+{ id: 'first-delivery', level: 2, title: '第一单', en: 'The First Delivery', focus: '在 (location) · 前边/后边 · 一点儿 vs 有点儿 · 号',
+  bonus: [w('送', 'sòng', 'to deliver'), w('外卖', 'wàimài', 'takeout')], words: [w('有点儿', 'yǒudiǎnr', 'a bit (too)'), w('一点儿', 'yìdiǎnr', 'a little'), w('后边', 'hòubian', 'behind'), w('号', 'hào', 'number (address, date)'), w('休息', 'xiūxi', 'to rest')],
+  gist: [q('Where is the customer’s home?', ['Behind the supermarket', 'In a hospital', 'At school'], 0), q('Which number is the house?', ['6', '9', '10'], 1), q('What does the customer offer Roshi?', ['Some water', 'Money', 'A cat'], 0)],
+  lines: [
+  ['N', '下午三点，我在送外卖。', 'Xiàwǔ sān diǎn, wǒ zài sòng wàimài.', 'Three in the afternoon, I’m out delivering food.', '在 + verb = doing right now.'],
+  ['N', '今天有点儿热。', 'Jīntiān yǒudiǎnr rè.', 'It’s a bit too hot today.', '有点儿 + adjective = a bit (and I don’t like it).'],
+  ['R', '喂，你好！你的外卖到了。', 'Wéi, nǐ hǎo! Nǐ de wàimài dào le.', 'Hello! Your food is here.', '喂 (wéi) = hello on the phone.'],
+  ['K', '你好！你在哪儿？', 'Nǐ hǎo! Nǐ zài nǎr?', 'Hi! Where are you?', '在 + place = be at.'],
+  ['R', '我在超市前边。你家在哪儿？', 'Wǒ zài chāoshì qiánbian. Nǐ jiā zài nǎr?', 'I’m in front of the supermarket. Where’s your home?', 'Place + 前边 = in front of it.'],
+  ['K', '我家在超市后边。', 'Wǒ jiā zài chāoshì hòubian.', 'My home is behind the supermarket.', '后边 = behind.'],
+  ['R', '几号？', 'Jǐ hào?', 'What number?', '号 = number in an address.'],
+  ['K', '九号。九，不是六。', 'Jiǔ hào. Jiǔ, bú shì liù.', 'Number nine. Nine, not six.', 'jiǔ dips; liù falls.'],
+  ['R', '好的，我现在去。', 'Hǎo de, wǒ xiànzài qù.', 'OK, I’m going now.', '现在 = now. Time before the verb.'],
+  ['R', '你好，你的饭！', 'Nǐ hǎo, nǐ de fàn!', 'Hi, here’s your food!', '你的 = your.'],
+  ['K', '谢谢！你要喝一点儿水吗？', 'Xièxie! Nǐ yào hē yìdiǎnr shuǐ ma?', 'Thanks! Want a bit of water?', '一点儿 + noun = a little of something.'],
+  ['R', '要一点儿，谢谢！', 'Yào yìdiǎnr, xièxie!', 'Just a little, thanks!', 'Short answer: drop the subject.'],
+  ['K', '今天有点儿热，你休息一下吧。', 'Jīntiān yǒudiǎnr rè, nǐ xiūxi yíxià ba.', 'It’s a bit hot today, take a short break.', 'Verb + 一下 = do it briefly. 吧 softens it.']
+]},
+{ id: 'can-you-drive', level: 2, title: '你会开车吗？', en: 'Can You Drive?', focus: '会 (skill) · 可以 (allowed) · 想 (would like) · 要 (will, need)',
+  bonus: [w('摩托车', 'mótuōchē', 'motorbike')], words: [w('会', 'huì', 'can (learned skill)'), w('可以', 'kěyǐ', 'may, can (allowed)'), w('想', 'xiǎng', 'would like to'), w('开车', 'kāichē', 'to drive'), w('水果', 'shuǐguǒ', 'fruit')],
+  gist: [q('What day is tomorrow?', ['Saturday', 'Monday', 'Friday'], 0), q('Who can’t drive?', ['Roshi', 'Xiaomei', 'Neither'], 1), q('What time will they go?', ['10:00', '12:00', '7:00'], 1)],
+  lines: [
+  ['M', '明天是星期六。你想做什么？', 'Míngtiān shì xīngqīliù. Nǐ xiǎng zuò shénme?', 'Tomorrow is Saturday. What do you want to do?', '想 + verb = would like to.'],
+  ['R', '我想开车去看朋友。', 'Wǒ xiǎng kāichē qù kàn péngyou.', 'I want to drive over to see a friend.', 'Action chain: drive → go → see.'],
+  ['M', '你会开车吗？', 'Nǐ huì kāichē ma?', 'Can you drive?', '会 = a skill you learned.'],
+  ['R', '会。我也会开摩托车。', 'Huì. Wǒ yě huì kāi mótuōchē.', 'Yes. I can ride a motorbike too.', 'Bonus: 摩托车 = motorbike.'],
+  ['M', '我不会开车。', 'Wǒ bú huì kāichē.', 'I can’t drive.', '不 → bú before 4th-tone 会.'],
+  ['M', '我可以坐你的车吗？', 'Wǒ kěyǐ zuò nǐ de chē ma?', 'Can I ride in your car?', '可以 = allowed to.'],
+  ['R', '可以！你要几点去？', 'Kěyǐ! Nǐ yào jǐ diǎn qù?', 'Sure! What time do you want to go?', 'Time goes before the verb.'],
+  ['M', '上午十点可以吗？', 'Shàngwǔ shí diǎn kěyǐ ma?', 'Is 10 a.m. OK?', 'Time + 可以吗？ = does that time work?'],
+  ['R', '十点我要工作。十二点吧。', 'Shí diǎn wǒ yào gōngzuò. Shí’èr diǎn ba.', 'I have to work at ten. Let’s say twelve.', '要 = have to, will.'],
+  ['M', '好。我想买一点儿水果给你朋友。', 'Hǎo. Wǒ xiǎng mǎi yìdiǎnr shuǐguǒ gěi nǐ péngyou.', 'OK. I’d like to buy some fruit for your friend.', '一点儿 + noun = some.'],
+  ['R', '我朋友很喜欢苹果。', 'Wǒ péngyou hěn xǐhuan píngguǒ.', 'My friend loves apples.', '很喜欢 = really like.'],
+  ['M', '那我买苹果。明天见！', 'Nà wǒ mǎi píngguǒ. Míngtiān jiàn!', 'Then I’ll buy apples. See you tomorrow!', '那 at the start = “then, in that case.”']
+]},
+{ id: 'movie-time', level: 2, title: '现在几点？', en: 'What Time Is It?', focus: '几点 · 半 · 分 · prices · 还是 (or)',
+  bonus: [], words: [w('几点', 'jǐ diǎn', 'what time'), w('半', 'bàn', 'half'), w('分钟', 'fēnzhōng', 'minute(s)'), w('小时', 'xiǎoshí', 'hour'), w('电影', 'diànyǐng', 'movie')],
+  gist: [q('When does the movie start?', ['6:50', '7:30', '9:30'], 1), q('How much do two people pay?', ['90 yuan', '80 yuan', '45 yuan'], 0), q('What do they do while they wait?', ['Go eat something', 'Go home', 'Go to the gym'], 0)],
+  lines: [
+  ['R', '你好，请问，下一个电影几点？', 'Nǐ hǎo, qǐngwèn, xià yí gè diànyǐng jǐ diǎn?', 'Hi, excuse me, when is the next movie?', '下一个 = the next one.'],
+  ['B', '七点半。', 'Qī diǎn bàn.', 'Seven thirty.', '半 = half past.'],
+  ['R', '现在几点？', 'Xiànzài jǐ diǎn?', 'What time is it now?', '现在几点？ = What time is it?'],
+  ['B', '现在六点五十分。', 'Xiànzài liù diǎn wǔshí fēn.', 'It’s 6:50.', '点 = o’clock, 分 = minutes.'],
+  ['R', '一个人多少钱？', 'Yí gè rén duōshao qián?', 'How much per person?', '一个人 = per person. 一 → yí before 个.'],
+  ['B', '一个人四十五块。学生三十块。', 'Yí gè rén sìshíwǔ kuài. Xuésheng sānshí kuài.', '45 yuan per person. Students are 30.', '四十五 = four-ten-five.'],
+  ['R', '四十五还是四十？', 'Sìshíwǔ háishi sìshí?', 'Forty-five or forty?', '还是 asks “A or B?”'],
+  ['B', '四十五。你是学生吗？', 'Sìshíwǔ. Nǐ shì xuésheng ma?', 'Forty-five. Are you a student?', 'Repeat the number to confirm it.'],
+  ['R', '我不是学生。两个人多少钱？', 'Wǒ bú shì xuésheng. Liǎng gè rén duōshao qián?', 'I’m not a student. How much for two?', '不是 → bú shì before 4th tone.'],
+  ['B', '九十块。电影两个小时。', 'Jiǔshí kuài. Diànyǐng liǎng gè xiǎoshí.', 'Ninety. The movie is two hours.', '两个小时 = two hours.'],
+  ['M', '我们还有四十分钟。', 'Wǒmen hái yǒu sìshí fēnzhōng.', 'We still have forty minutes.', '分钟 = minutes (length of time).'],
+  ['R', '我们去吃一点儿东西吧！', 'Wǒmen qù chī yìdiǎnr dōngxi ba!', 'Let’s go eat a little something!', '吧 = let’s.']
+]},
+{ id: 'what-are-you-doing', level: 2, title: '你在做什么？', en: 'What Are You Up To?', focus: '在/正在 + verb · 在 + place · 有点儿忙',
+  bonus: [], words: [w('正在', 'zhèngzài', 'in the middle of'), w('做饭', 'zuòfàn', 'to cook'), w('睡觉', 'shuìjiào', 'to sleep'), w('下雨', 'xià yǔ', 'to rain'), w('下班', 'xiàbān', 'to get off work')],
+  gist: [q('What is Roshi doing?', ['Cooking', 'Sleeping', 'Working'], 0), q('Where is Xiaomei?', ['At home', 'At her company', 'At a café'], 1), q('What time does Xiaomei finish work?', ['Seven', 'Six', 'Eight'], 0)],
+  lines: [
+  ['M', '喂，Roshi，你在做什么？', 'Wéi, Roshi, nǐ zài zuò shénme?', 'Hey Roshi, what are you doing?', '在 + verb = -ing.'],
+  ['R', '我正在做饭。', 'Wǒ zhèngzài zuòfàn.', 'I’m cooking right now.', '正在 = right in the middle of.'],
+  ['M', '你做什么菜？', 'Nǐ zuò shénme cài?', 'What are you making?', '菜 = dish.'],
+  ['R', '我在做鸡蛋和米饭。', 'Wǒ zài zuò jīdàn hé mǐfàn.', 'I’m making eggs and rice.', '在 + 做 = am making.'],
+  ['M', '你的猫呢？', 'Nǐ de māo ne?', 'What about your cat?', 'Noun + 呢？ = what about…?'],
+  ['R', '我的猫在睡觉。你在哪儿？', 'Wǒ de māo zài shuìjiào. Nǐ zài nǎr?', 'My cat’s asleep. Where are you?', 'Same 在: -ing first, then “at”.'],
+  ['M', '我在公司。我正在工作，有点儿忙。', 'Wǒ zài gōngsī. Wǒ zhèngzài gōngzuò, yǒudiǎnr máng.', 'At the office. I’m working, a bit busy.', '在 + place, then 正在 + verb.'],
+  ['R', '外边在下雨吗？', 'Wàibian zài xià yǔ ma?', 'Is it raining outside?', '在下雨 = it’s raining right now.'],
+  ['M', '在下雨。雨很大。', 'Zài xià yǔ. Yǔ hěn dà.', 'Yes, raining hard.', 'Answer by repeating 在下雨.'],
+  ['R', '你晚上来我家吃饭吗？', 'Nǐ wǎnshang lái wǒ jiā chīfàn ma?', 'Want to come over for dinner tonight?', '来 = come (toward me).'],
+  ['M', '好啊！我七点下班。', 'Hǎo a! Wǒ qī diǎn xiàbān.', 'Sure! I get off at seven.', '下班 = finish work.'],
+  ['R', '好，晚上见！', 'Hǎo, wǎnshang jiàn!', 'Great, see you tonight!', 'Time + 见 = see you then.']
+]},
+{ id: 'a-bit-expensive', level: 2, title: '有点儿贵', en: 'A Bit Pricey', focus: '有点儿 + adj (complaint) vs adj + 一点儿 (a bit more) · 件 · 两百',
+  bonus: [], words: [w('贵', 'guì', 'expensive'), w('便宜', 'piányi', 'cheap'), w('衣服', 'yīfu', 'clothes'), w('件', 'jiàn', 'measure word for clothes'), w('穿', 'chuān', 'to wear')],
+  gist: [q('What is Roshi buying?', ['Clothes', 'A phone', 'Fruit'], 0), q('What price do they agree on?', ['300', '280', '250'], 2), q('What was wrong with the first one?', ['Too small', 'Too big', 'Wrong colour'], 0)],
+  lines: [
+  ['N', '星期天，我去商店买衣服。', 'Xīngqītiān, wǒ qù shāngdiàn mǎi yīfu.', 'On Sunday, I go shopping for clothes.', 'Day + 去 + place + 买 + thing.'],
+  ['R', '你好，这件衣服多少钱？', 'Nǐ hǎo, zhè jiàn yīfu duōshao qián?', 'Hi, how much is this?', '件 = measure word for clothing.'],
+  ['B', '三百块。', 'Sānbǎi kuài.', '300 yuan.', '三百 = 300. 百 bǎi (bye), not 杯 bēi.'],
+  ['R', '有点儿贵。可以便宜一点儿吗？', 'Yǒudiǎnr guì. Kěyǐ piányi yìdiǎnr ma?', 'A bit pricey. Can you go a little cheaper?', '有点儿贵 = too pricey for me. 便宜一点儿 = a bit cheaper.'],
+  ['B', '两百八，可以吗？', 'Liǎngbǎi bā, kěyǐ ma?', 'Two-eighty, OK?', '两百八 = 280 (spoken short form).'],
+  ['R', '还是有点儿贵。两百五吧！', 'Háishi yǒudiǎnr guì. Liǎngbǎi wǔ ba!', 'Still a bit much. Two-fifty!', '还是 here = still.'],
+  ['B', '好吧。你穿一下。', 'Hǎo ba. Nǐ chuān yíxià.', 'Fine. Try it on.', '穿一下 = try wearing it.'],
+  ['R', '有点儿小。有大一点儿的吗？', 'Yǒudiǎnr xiǎo. Yǒu dà yìdiǎnr de ma?', 'It’s a bit small. Got a slightly bigger one?', 'Adjective + 一点儿 = a bit more so.'],
+  ['B', '有。这件大一点儿。', 'Yǒu. Zhè jiàn dà yìdiǎnr.', 'Yes. This one’s a bit bigger.', '这件 = this one (clothing).'],
+  ['R', '这件很好！我要这件。', 'Zhè jiàn hěn hǎo! Wǒ yào zhè jiàn.', 'This one’s great! I’ll take it.', '我要这件 = I’ll take this one.'],
+  ['B', '好，两百五。谢谢！', 'Hǎo, liǎngbǎi wǔ. Xièxie!', 'OK, two-fifty. Thanks!', '两百五 = 250.'],
+  ['N', '衣服很漂亮，我很高兴。', 'Yīfu hěn piàoliang, wǒ hěn gāoxìng.', 'It looks great, and I’m happy.', '漂亮 = pretty, nice-looking.']
+]},
+{ id: 'on-the-road', level: 2, title: '我在路上', en: 'On My Way', focus: '正在 · 在 + place · 会 · 一点儿 · 分钟',
+  bonus: [w('送', 'sòng', 'to deliver'), w('外卖', 'wàimài', 'takeout'), w('路上', 'lùshang', 'on the way')], words: [w('路上', 'lùshang', 'on the way'), w('医院', 'yīyuàn', 'hospital'), w('慢', 'màn', 'slow'), w('晚上', 'wǎnshang', 'evening'), w('现在', 'xiànzài', 'now')],
+  gist: [q('What is the weather?', ['Raining', 'Sunny', 'Snowing'], 0), q('How long until Roshi arrives?', ['Ten minutes', 'One hour', 'Two minutes'], 0), q('What does the customer tell Roshi?', ['Drive slower', 'Hurry up', 'Come back tomorrow'], 0)],
+  lines: [
+  ['N', '晚上八点，外边在下雨。', 'Wǎnshang bā diǎn, wàibian zài xià yǔ.', 'Eight in the evening, and it’s raining.', '在 + 下雨 = raining right now.'],
+  ['N', '我正在开车送外卖。', 'Wǒ zhèngzài kāichē sòng wàimài.', 'I’m out driving deliveries.', '正在 + action chain.'],
+  ['K', '喂？你在哪儿？我的饭呢？', 'Wéi? Nǐ zài nǎr? Wǒ de fàn ne?', 'Hello? Where are you? Where’s my food?', '我的饭呢 = where’s my food?'],
+  ['R', '对不起，我在路上。', 'Duìbuqǐ, wǒ zài lùshang.', 'Sorry, I’m on my way.', 'Bonus: 路上 = on the road.'],
+  ['R', '下雨，车很多。我十分钟到。', 'Xià yǔ, chē hěn duō. Wǒ shí fēnzhōng dào.', 'It’s raining, lots of cars. I’ll be there in ten.', 'Time amount before the verb here: arrive in ten minutes.'],
+  ['K', '好。我家在医院后边，三号。', 'Hǎo. Wǒ jiā zài yīyuàn hòubian, sān hào.', 'OK. I’m behind the hospital, number three.', 'Place + 后边 = behind it.'],
+  ['R', '医院后边，三号，对吗？', 'Yīyuàn hòubian, sān hào, duì ma?', 'Behind the hospital, number three, right?', 'Echo the address back.'],
+  ['K', '对。你会说中文！', 'Duì. Nǐ huì shuō Zhōngwén!', 'Right. You speak Chinese!', '会说 = can speak (a learned skill).'],
+  ['R', '会一点儿。', 'Huì yìdiǎnr.', 'A little.', '会一点儿 = I know a bit.'],
+  ['N', '十分钟以后，我到了。', 'Shí fēnzhōng yǐhòu, wǒ dào le.', 'Ten minutes later, I arrive.', '以后 = after, later.'],
+  ['K', '谢谢！雨很大，你开车慢一点儿。', 'Xièxie! Yǔ hěn dà, nǐ kāichē màn yìdiǎnr.', 'Thanks! It’s pouring, drive a bit slower.', 'Adjective + 一点儿 as advice.'],
+  ['R', '好的，谢谢！再见！', 'Hǎo de, xièxie! Zàijiàn!', 'Will do, thanks! Bye!', '好的 = will do.']
+]},
+/* ======================= LEVEL 3 ======================= */
+{ id: 'no-more-coke', level: 3, title: '我不喝可乐了', en: 'I Don’t Drink Coke Anymore', focus: '了 Done Deal (V了 + amount) vs Status Switch (…了 at the end)',
+  bonus: [w('健身房', 'jiànshēnfáng', 'gym'), w('然后', 'ránhòu', 'then'), w('瘦', 'shòu', 'thin, lean'), w('运动', 'yùndòng', 'to exercise')], words: [w('健身房', 'jiànshēnfáng', 'gym'), w('起床', 'qǐchuáng', 'to get up'), w('鸡蛋', 'jīdàn', 'egg'), w('瘦', 'shòu', 'thin, lean'), w('面包', 'miànbāo', 'bread')],
+  gist: [q('What did Roshi eat this morning?', ['Two eggs', 'Bread and Coke', 'Nothing'], 0), q('What has Sister Wang stopped doing?', ['Going to the gym', 'Drinking Coke', 'Working'], 1), q('What change does Roshi notice?', ['She’s thinner', 'She’s tired', 'She’s late'], 0)],
+  lines: [
+  ['N', '今天早上，我六点起床了。', 'Jīntiān zǎoshang, wǒ liù diǎn qǐchuáng le.', 'This morning I got up at six.', '了 at the end: it happened.'],
+  ['N', '我吃了两个鸡蛋，喝了一杯水。', 'Wǒ chīle liǎng gè jīdàn, hēle yì bēi shuǐ.', 'I ate two eggs and drank a glass of water.', 'Done Deal: verb + 了 + counted object.'],
+  ['N', '然后我去了健身房。', 'Ránhòu wǒ qùle jiànshēnfáng.', 'Then I went to the gym.', 'Bonus: 然后 = then. 健身房 = gym.'],
+  ['G', 'Roshi，你来了！', 'Roshi, nǐ lái le!', 'Roshi, you made it!', 'Status Switch: you’re here now.'],
+  ['R', '王姐，早！你喝可乐吗？', 'Wáng jiě, zǎo! Nǐ hē kělè ma?', 'Morning, Sister Wang! Want a Coke?', '早 = morning! 可乐 = kělè (3+4).'],
+  ['G', '不喝了。我现在不喝可乐了。', 'Bù hē le. Wǒ xiànzài bù hē kělè le.', 'No thanks. I don’t drink Coke anymore.', 'Status Switch: 不…了 = not anymore.'],
+  ['R', '真的吗？你瘦了！', 'Zhēn de ma? Nǐ shòu le!', 'Really? You’ve slimmed down!', 'Adjective + 了 = has become.'],
+  ['G', '谢谢！我也不吃面包了。', 'Xièxie! Wǒ yě bù chī miànbāo le.', 'Thanks! I’ve stopped eating bread too.', '也…了 = also stopped.'],
+  ['R', '我早上吃了三个面包……', 'Wǒ zǎoshang chīle sān gè miànbāo……', 'I had three pieces of bread this morning…', 'Done Deal with a number.'],
+  ['G', '没关系。今天你工作了吗？', 'Méi guānxi. Jīntiān nǐ gōngzuò le ma?', 'No worries. Did you work today?', '了吗 = has it happened?'],
+  ['R', '还没。我下午工作。', 'Hái méi. Wǒ xiàwǔ gōngzuò.', 'Not yet. I work this afternoon.', '还没 = not yet (no 了).'],
+  ['G', '好，我们去运动吧！', 'Hǎo, wǒmen qù yùndòng ba!', 'OK, let’s work out!', '运动 = exercise.']
+]},
+{ id: 'been-to-hawaii', level: 3, title: '你去过夏威夷吗？', en: 'Have You Been to Hawaii?', focus: 'V过 = have ever · 没V过 · 了 for one finished trip',
+  bonus: [w('夏威夷', 'Xiàwēiyí', 'Hawaii'), w('海边', 'hǎibiān', 'beach'), w('一起', 'yìqǐ', 'together'), w('每天', 'měitiān', 'every day')], words: [w('过', 'guo', 'have ever (after a verb)'), w('去年', 'qùnián', 'last year'), w('天气', 'tiānqì', 'weather'), w('海边', 'hǎibiān', 'beach'), w('一起', 'yìqǐ', 'together')],
+  gist: [q('Which place has Roshi NOT been to?', ['Japan', 'China', 'Hawaii'], 1), q('Who did Roshi go to Hawaii with?', ['Family', 'Xiaomei', 'Alone'], 0), q('What has Xiaomei never done?', ['Taken a plane', 'Eaten dumplings', 'Been to school'], 0)],
+  lines: [
+  ['M', 'Roshi，你去过中国吗？', 'Roshi, nǐ qùguo Zhōngguó ma?', 'Roshi, have you ever been to China?', 'Verb + 过 = have ever done.'],
+  ['R', '没去过。我去过日本。', 'Méi qùguo. Wǒ qùguo Rìběn.', 'Never. I’ve been to Japan.', '没 + verb + 过 = never have.'],
+  ['M', '我没去过日本。你去过夏威夷吗？', 'Wǒ méi qùguo Rìběn. Nǐ qùguo Xiàwēiyí ma?', 'I’ve never been to Japan. Have you been to Hawaii?', 'Bonus: 夏威夷 = Hawaii.'],
+  ['R', '去过！去年我和家人去了夏威夷。', 'Qùguo! Qùnián wǒ hé jiārén qùle Xiàwēiyí.', 'Yes! Last year I went with my family.', '过 = experience; 了 = that one trip happened.'],
+  ['M', '夏威夷怎么样？', 'Xiàwēiyí zěnmeyàng?', 'What’s Hawaii like?', '怎么样 = how is it?'],
+  ['R', '非常漂亮！天气很好，不冷也不热。', 'Fēicháng piàoliang! Tiānqì hěn hǎo, bù lěng yě bú rè.', 'Gorgeous! Great weather, not cold, not hot.', '不…也不… = neither…nor.'],
+  ['M', '你在那儿做了什么？', 'Nǐ zài nàr zuòle shénme?', 'What did you do there?', '做了什么 = what did you do (that trip).'],
+  ['R', '我每天在海边看书，喝咖啡。', 'Wǒ měitiān zài hǎibiān kàn shū, hē kāfēi.', 'Every day I read and drank coffee at the beach.', 'Place (在海边) goes before the verb.'],
+  ['M', '你吃过夏威夷菜吗？', 'Nǐ chīguo Xiàwēiyí cài ma?', 'Have you had Hawaiian food?', '吃过 = have eaten (ever).'],
+  ['R', '吃过，很好吃！', 'Chīguo, hěn hǎochī!', 'Yes, it’s delicious!', 'Answer by repeating 吃过.'],
+  ['M', '我也想去。可是我还没坐过飞机！', 'Wǒ yě xiǎng qù. Kěshì wǒ hái méi zuòguo fēijī!', 'I want to go too. But I’ve never even been on a plane!', '还没…过 = never yet.'],
+  ['R', '真的吗？明年我们一起去吧！', 'Zhēn de ma? Míngnián wǒmen yìqǐ qù ba!', 'Really? Let’s go together next year!', 'Bonus: 一起 = together.']
+]},
+{ id: 'day-trade', level: 3, title: '日内交易', en: 'Day Trading', focus: '没 (didn’t) vs 不 (don’t, won’t) · 还没 · 没钱了',
+  bonus: [w('股票', 'gǔpiào', 'stock, share'), w('一样', 'yíyàng', 'the same')], words: [w('日内交易', 'rìnèi jiāoyì', 'day trading'), w('炒股', 'chǎogǔ', 'to trade stocks'), w('股票', 'gǔpiào', 'stock, share'), w('卖', 'mài', 'to sell'), w('买', 'mǎi', 'to buy')],
+  gist: [q('Did Roshi buy stocks today?', ['No', 'Yes, a lot', 'Yes, a little'], 0), q('What happened to Sister Wang?', ['She bought a lot and has no cash now', 'She sold everything', 'She stopped trading'], 0), q('What will Roshi do tomorrow?', ['Look again', 'Quit trading', 'Go to Hawaii'], 0)],
+  lines: [
+  ['N', '早上九点半，我开电脑。', 'Zǎoshang jiǔ diǎn bàn, wǒ kāi diànnǎo.', 'At 9:30 a.m. I open my laptop.', '开电脑 = turn on the computer.'],
+  ['N', '我喜欢日内交易，也喜欢炒股。', 'Wǒ xǐhuan rìnèi jiāoyì, yě xǐhuan chǎogǔ.', 'I like day trading, and trading stocks.', '交易 = jiāoyì, no L. 炒股: 3+3, first one rises.'],
+  ['N', '可是今天我没买股票。', 'Kěshì jīntiān wǒ méi mǎi gǔpiào.', 'But today I didn’t buy any stocks.', '没 + verb = didn’t (no 了).'],
+  ['G', '你今天买了吗？', 'Nǐ jīntiān mǎi le ma?', 'Did you buy today?', 'Verb + 了吗？ = did you…?'],
+  ['R', '没买。我不想买。', 'Méi mǎi. Wǒ bù xiǎng mǎi.', 'No. I didn’t want to.', '没 = didn’t happen; 不 = don’t want.'],
+  ['G', '为什么没买？', 'Wèishénme méi mǎi?', 'Why not?', '为什么 = why. 没买 = didn’t buy.'],
+  ['R', '今天有点儿不对。', 'Jīntiān yǒudiǎnr bú duì.', 'Something felt a bit off today.', '不对 = not right. 不 → bú before 对.'],
+  ['G', '我买了很多，现在没钱了！', 'Wǒ mǎile hěn duō, xiànzài méi qián le!', 'I bought a ton and now I’m out of cash!', '没钱了 = out of money now (status switch).'],
+  ['R', '你卖了吗？', 'Nǐ mài le ma?', 'Did you sell?', '卖 mài (sell, falling) vs 买 mǎi (buy, dipping).'],
+  ['G', '还没卖。', 'Hái méi mài.', 'Not yet.', '还没 = not yet.'],
+  ['R', '今天我不交易了。明天我再看看。', 'Jīntiān wǒ bù jiāoyì le. Míngtiān wǒ zài kànkan.', 'I’m done trading today. I’ll look again tomorrow.', '不…了 = not anymore (today). 看看 = have a look.']
+]},
+{ id: 'cafe-de', level: 3, title: '咖啡馆', en: 'At the Café', focus: '的 (possessive) · 地 (how, before verb) · 得 (how well, after verb)',
+  bonus: [w('咖啡馆', 'kāfēiguǎn', 'café'), w('每天', 'měitiān', 'every day')], words: [w('咖啡馆', 'kāfēiguǎn', 'café'), w('写', 'xiě', 'to write'), w('汉字', 'Hànzì', 'Chinese characters'), w('好喝', 'hǎohē', 'tasty (drinks)'), w('慢慢地', 'mànmàn de', 'slowly')],
+  gist: [q('Whose café is it?', ['A friend’s', 'Roshi’s', 'Xiaomei’s'], 0), q('How does Roshi say their handwriting is?', ['Not good', 'Very good', 'They don’t write'], 0), q('Who does Roshi want to buy coffee for?', ['Mom', 'A teacher', 'A customer'], 0)],
+  lines: [
+  ['N', '星期六下午，我在一个很小的咖啡馆。', 'Xīngqīliù xiàwǔ, wǒ zài yí gè hěn xiǎo de kāfēiguǎn.', 'Saturday afternoon, I’m in a tiny café.', '的 links a 2+ character description to a noun.'],
+  ['N', '这是我朋友的咖啡馆。', 'Zhè shì wǒ péngyou de kāfēiguǎn.', 'It’s my friend’s café.', '的 = ’s.'],
+  ['M', '你的中文说得很好！', 'Nǐ de Zhōngwén shuō de hěn hǎo!', 'You speak Chinese well!', '得 = the scorecard after the verb.'],
+  ['R', '谢谢！我每天慢慢地学。', 'Xièxie! Wǒ měitiān mànmàn de xué.', 'Thanks! I learn slowly every day.', '地 = how, before the verb.'],
+  ['M', '你汉字写得怎么样？', 'Nǐ Hànzì xiě de zěnmeyàng?', 'How’s your handwriting?', 'Topic first, then verb + 得 + score.'],
+  ['R', '写得不好。我只会写“人”和“大”。', 'Xiě de bù hǎo. Wǒ zhǐ huì xiě “rén” hé “dà”.', 'Not good. I can only write 人 and 大.', '只 zhǐ (only) is not 只 zhī (for animals).'],
+  ['M', '老板做的咖啡非常好喝。', 'Lǎobǎn zuò de kāfēi fēicháng hǎohē.', 'The coffee the owner makes is great.', 'Clause + 的 + noun: the coffee [the owner makes].'],
+  ['R', '对！你喝得很快！', 'Duì! Nǐ hē de hěn kuài!', 'Yes! You drink fast!', 'Verb + 得 + 很快. Never 快地喝.'],
+  ['M', '因为太好喝了！', 'Yīnwèi tài hǎohē le!', 'Because it’s too good!', '因为 = because. 太…了 = so…!'],
+  ['R', '我想给妈妈买一杯。', 'Wǒ xiǎng gěi māma mǎi yì bēi.', 'I want to buy a cup for my mom.', '给 + person before the verb = for someone.'],
+  ['M', '你真好！', 'Nǐ zhēn hǎo!', 'That’s sweet of you!', '真 = really.']
+]},
+{ id: 'compare-gym', level: 3, title: '谁比谁快？', en: 'Who’s Faster?', focus: 'A 比 B + adj · 比…多了 · A 没有 B (adj)',
+  bonus: [w('健身房', 'jiànshēnfáng', 'gym'), w('运动', 'yùndòng', 'exercise, sports')], words: [w('比', 'bǐ', 'than'), w('觉得', 'juéde', 'to think, feel'), w('难', 'nán', 'hard'), w('早', 'zǎo', 'early'), w('运动', 'yùndòng', 'exercise')],
+  gist: [q('Who is taller?', ['Sister Wang', 'Roshi', 'Same height'], 0), q('What does Roshi think is harder than exercise?', ['Trading stocks', 'Cooking', 'Chinese'], 0), q('What will Roshi do tomorrow?', ['Cook for Sister Wang', 'Skip the gym', 'Buy stocks'], 0)],
+  lines: [
+  ['N', '我和王姐都喜欢运动。', 'Wǒ hé Wáng jiě dōu xǐhuan yùndòng.', 'Sister Wang and I both love working out.', '都 = both, all (before the verb).'],
+  ['N', '王姐比我高，我比她小两岁。', 'Wáng jiě bǐ wǒ gāo, wǒ bǐ tā xiǎo liǎng suì.', 'She’s taller than me, and I’m two years younger.', 'A 比 B + adjective (+ amount). No 很.'],
+  ['G', '你今天比昨天早！', 'Nǐ jīntiān bǐ zuótiān zǎo!', 'You’re earlier than yesterday!', '比昨天早 = earlier than yesterday.'],
+  ['R', '对，今天我六点起床。', 'Duì, jīntiān wǒ liù diǎn qǐchuáng.', 'Yep, I got up at six today.', 'Time before the verb.'],
+  ['G', '健身房今天人比昨天多。', 'Jiànshēnfáng jīntiān rén bǐ zuótiān duō.', 'More people at the gym than yesterday.', 'Topic first: the gym, today, people more.'],
+  ['R', '外边比里边冷，大家都在这儿。', 'Wàibian bǐ lǐbian lěng, dàjiā dōu zài zhèr.', 'It’s colder outside than in, so everyone’s here.', '比 + 冷: colder than. 大家都 = everyone.'],
+  ['G', '你觉得炒股比运动难吗？', 'Nǐ juéde chǎogǔ bǐ yùndòng nán ma?', 'Do you think trading is harder than working out?', '觉得 = think (opinion).'],
+  ['R', '炒股比运动难多了！', 'Chǎogǔ bǐ yùndòng nán duō le!', 'Trading is way harder than working out!', '比 … 多了 = much more …'],
+  ['G', '我觉得做饭比炒股难。', 'Wǒ juéde zuòfàn bǐ chǎogǔ nán.', 'I think cooking is harder than trading.', '觉得 = I feel, I think.'],
+  ['R', '你做的饭没有我做的好吃。', 'Nǐ zuò de fàn méiyǒu wǒ zuò de hǎochī.', 'Your cooking isn’t as good as mine.', 'A 没有 B + adjective = A is not as … as B.'],
+  ['G', '好，明天你给我做饭！', 'Hǎo, míngtiān nǐ gěi wǒ zuòfàn!', 'Fine, tomorrow you cook for me!', '给 + person + 做饭 = cook for someone.']
+]},
+{ id: 'three-months', level: 3, title: '我学了三个月了', en: 'Three Months In', focus: 'Double 了 (still going) · 得 · 过 · 比…多了',
+  bonus: [w('深圳', 'Shēnzhèn', 'Shenzhen'), w('每天', 'měitiān', 'every day')], words: [w('老师', 'lǎoshī', 'teacher'), w('月', 'yuè', 'month'), w('听', 'tīng', 'to listen'), w('深圳', 'Shēnzhèn', 'Shenzhen'), w('手机', 'shǒujī', 'phone')],
+  gist: [q('How long has Roshi studied Chinese?', ['Three months', 'Three years', 'Three weeks'], 0), q('Where does Roshi want to go next year?', ['Shenzhen', 'Japan', 'Hawaii'], 0), q('What does Roshi want to see there?', ['Computer and phone shops', 'Beaches', 'Schools'], 0)],
+  lines: [
+  ['L', 'Roshi，你学中文学了几个月了？', 'Roshi, nǐ xué Zhōngwén xuéle jǐ gè yuè le?', 'Roshi, how many months have you been learning Chinese?', 'Verb + object, repeat verb + 了 + time + 了 = still going.'],
+  ['R', '我学了三个月了。', 'Wǒ xuéle sān gè yuè le.', 'Three months so far.', 'Drop the last 了 and it sounds like you stopped.'],
+  ['L', '你说得比上个月好多了！', 'Nǐ shuō de bǐ shàng gè yuè hǎo duō le!', 'You speak much better than last month!', '得 + 比 + 多了.'],
+  ['R', '谢谢老师！我每天都听中文。', 'Xièxie lǎoshī! Wǒ měitiān dōu tīng Zhōngwén.', 'Thanks! I listen to Chinese every day.', '每天都 = every single day.'],
+  ['L', '你去过中国吗？', 'Nǐ qùguo Zhōngguó ma?', 'Have you been to China?', '去过 = have ever been.'],
+  ['R', '还没去过。明年我想去深圳。', 'Hái méi qùguo. Míngnián wǒ xiǎng qù Shēnzhèn.', 'Not yet. I want to go to Shenzhen next year.', 'Bonus: 深圳 Shēnzhèn.'],
+  ['L', '深圳很好玩儿。你想做什么？', 'Shēnzhèn hěn hǎowánr. Nǐ xiǎng zuò shénme?', 'Shenzhen is fun. What do you want to do?', '好玩儿 = fun.'],
+  ['R', '我想看看电脑和手机的店。', 'Wǒ xiǎng kànkan diànnǎo hé shǒujī de diàn.', 'I want to check out computer and phone shops.', '看看 = take a look.'],
+  ['L', '你会说“这个多少钱”吗？', 'Nǐ huì shuō “zhège duōshao qián” ma?', 'Can you say “how much is this”?', 'Quote inside a question with 会说 + 吗.'],
+  ['R', '会！这个多少钱？太贵了！', 'Huì! Zhège duōshao qián? Tài guì le!', 'Sure! How much is this? Too expensive!', '太贵了 = too expensive!'],
+  ['R', '便宜一点儿吧！', 'Piányi yìdiǎnr ba!', 'Make it a bit cheaper!', 'Adjective + 一点儿 = a bit more (cheaper).'],
+  ['L', '很好！你学得很快。', 'Hěn hǎo! Nǐ xué de hěn kuài.', 'Great! You learn fast.', '学得很快 = learn fast.']
+]},
+/* ======================= LEVEL 4 ======================= */
+{ id: 'dinner-ba', level: 4, title: '把饭做好了', en: 'Dinner’s Ready', focus: '把 + object + verb + result · never end on a bare verb',
+  bonus: [w('放', 'fàng', 'to put'), w('门', 'mén', 'door'), w('带', 'dài', 'to bring')], words: [w('把', 'bǎ', 'object marker (do something to it)'), w('放', 'fàng', 'to put'), w('门', 'mén', 'door'), w('带', 'dài', 'to bring'), w('关', 'guān', 'to close, turn off')],
+  gist: [q('Who is coming for dinner?', ['Xiaomei', 'Teacher Li', 'A customer'], 0), q('What does Xiaomei bring?', ['Fruit', 'Beer', 'A cat'], 0), q('What is the plan after dinner?', ['See a movie', 'Go to the gym', 'Go shopping'], 0)],
+  lines: [
+  ['N', '小美今天晚上来我家吃饭。', 'Xiǎoměi jīntiān wǎnshang lái wǒ jiā chīfàn.', 'Xiaomei is coming over for dinner tonight.', 'Time before the place and verb.'],
+  ['N', '我先把衣服放在椅子上。', 'Wǒ xiān bǎ yīfu fàng zài yǐzi shang.', 'First I put my clothes on the chair.', '把 + thing + 放在 + place.'],
+  ['N', '我把米饭做好了，也把菜做好了。', 'Wǒ bǎ mǐfàn zuòhǎo le, yě bǎ cài zuòhǎo le.', 'I got the rice done, and the dishes too.', 'Verb + 好 = done properly (result).'],
+  ['M', 'Roshi，我在你家外边。你把门开一下！', 'Roshi, wǒ zài nǐ jiā wàibian. Nǐ bǎ mén kāi yíxià!', 'Roshi, I’m outside. Open the door!', 'Voice note. 把门开一下 = open the door a sec.'],
+  ['R', '来了来了！', 'Lái le lái le!', 'Coming, coming!', '来了 = coming! (I’m on my way.)'],
+  ['M', '我把水果带来了。', 'Wǒ bǎ shuǐguǒ dàilái le.', 'I brought fruit.', 'Bring + 来 = toward here.'],
+  ['R', '谢谢！你把它放在桌子上吧。', 'Xièxie! Nǐ bǎ tā fàng zài zhuōzi shang ba.', 'Thanks! Put it on the table.', '把它放在… = put it on… 吧 makes it friendly.'],
+  ['M', '你把饭都做好了！', 'Nǐ bǎ fàn dōu zuòhǎo le!', 'You made everything already!', '都 = all of it.'],
+  ['R', '对。我们把饭吃完，再去看电影。', 'Duì. Wǒmen bǎ fàn chīwán, zài qù kàn diànyǐng.', 'Yep. Let’s finish eating, then go to a movie.', '吃完 = finish eating. 再 = then (later).'],
+  ['M', '好！你把电视关了吧。', 'Hǎo! Nǐ bǎ diànshì guān le ba.', 'Great! Turn off the TV.', 'Ends on 关了, never a bare verb.'],
+  ['R', '好，我们吃饭吧！', 'Hǎo, wǒmen chīfàn ba!', 'OK, let’s eat!', '吃饭吧 = let’s eat.']
+]},
+{ id: 'early-late', level: 4, title: '就和才', en: 'Early and Late', focus: '就 (sooner than expected) vs 才 (later than expected) · 一…就',
+  bonus: [w('送', 'sòng', 'to deliver'), w('外卖', 'wàimài', 'takeout'), w('单', 'dān', 'order (delivery)')], words: [w('就', 'jiù', 'as early as, right away'), w('才', 'cái', 'not until, only'), w('打电话', 'dǎ diànhuà', 'to phone'), w('单', 'dān', 'order'), w('真', 'zhēn', 'really')],
+  gist: [q('Who got up earlier?', ['Roshi', 'Sister Wang', 'The customer'], 0), q('Why was Roshi late?', ['Rain and traffic', 'A flat tire', 'Wrong address'], 0), q('How many orders did Sister Wang deliver?', ['Five', 'Twenty', 'Ten'], 0)],
+  lines: [
+  ['N', '今天我六点就起床了。', 'Jīntiān wǒ liù diǎn jiù qǐchuáng le.', 'I was up at six today.', '就 + 了 = early.'],
+  ['N', '王姐十点才起床。', 'Wáng jiě shí diǎn cái qǐchuáng.', 'Sister Wang didn’t get up until ten.', '才 = late. No 了 after 才.'],
+  ['K', '喂，我的饭呢？我十一点就买了！', 'Wéi, wǒ de fàn ne? Wǒ shíyī diǎn jiù mǎi le!', 'Hello, where’s my food? I ordered at eleven!', '就 + 了 = already, early.'],
+  ['R', '对不起，路上车太多了。我五分钟就到。', 'Duìbuqǐ, lùshang chē tài duō le. Wǒ wǔ fēnzhōng jiù dào.', 'Sorry, traffic’s terrible. I’ll be there in five.', '就 = soon.'],
+  ['N', '可是我十二点半才到。', 'Kěshì wǒ shí’èr diǎn bàn cái dào.', 'But I didn’t get there until 12:30.', '才 = not until (later than hoped). No 了.'],
+  ['K', '你怎么现在才来？', 'Nǐ zěnme xiànzài cái lái?', 'How come you’re only getting here now?', '怎么 = how come.'],
+  ['R', '真对不起！下雨了，我开得很慢。', 'Zhēn duìbuqǐ! Xià yǔ le, wǒ kāi de hěn màn.', 'So sorry! It rained, so I drove slowly.', '开得很慢 = drove slowly (scorecard 得).'],
+  ['K', '没关系。饭还热吗？', 'Méi guānxi. Fàn hái rè ma?', 'It’s OK. Is the food still hot?', '还 = still.'],
+  ['R', '热！我一到就给你打电话了。', 'Rè! Wǒ yí dào jiù gěi nǐ dǎ diànhuà le.', 'Yes! I called you the second I arrived.', '一…就 = as soon as.'],
+  ['N', '晚上，王姐问我：你今天送了几单？', 'Wǎnshang, Wáng jiě wèn wǒ: nǐ jīntiān sòngle jǐ dān?', 'That night Sister Wang asks me how many orders I did.', 'Bonus: 单 = order.'],
+  ['R', '二十单。你呢？', 'Èrshí dān. Nǐ ne?', 'Twenty. You?', '单 = delivery order.'],
+  ['G', '我才送了五单！', 'Wǒ cái sòngle wǔ dān!', 'Only five!', '才 + number = only (fewer than expected).'],
+  ['R', '因为你十点才起床！', 'Yīnwèi nǐ shí diǎn cái qǐchuáng!', 'Because you got up at ten!', 'The punchline: 才 = so late!']
+]},
+{ id: 'lost-cat-wechat', level: 4, title: '找到了吗？', en: 'Found It?', focus: 'Result complements: 找到, 看见, 听懂 · 得/不 potential · WeChat voice notes',
+  bonus: [w('微信', 'Wēixìn', 'WeChat'), w('语音', 'yǔyīn', 'voice message'), w('懂', 'dǒng', 'to understand'), w('发', 'fā', 'to send')], words: [w('找到', 'zhǎodào', 'to find'), w('看见', 'kànjiàn', 'to see'), w('听懂', 'tīngdǒng', 'to understand (by ear)'), w('下边', 'xiàbian', 'under'), w('语音', 'yǔyīn', 'voice message')],
+  gist: [q('What did Xiaomei lose?', ['Her cat', 'Her phone', 'Her keys'], 0), q('Where was it?', ['Under a chair', 'On the table', 'Outside'], 0), q('How are they talking?', ['WeChat voice messages', 'In a café', 'At school'], 0)],
+  lines: [
+  ['N', '晚上，小美在微信上给我发语音。', 'Wǎnshang, Xiǎoměi zài Wēixìn shang gěi wǒ fā yǔyīn.', 'In the evening, Xiaomei sends me WeChat voice messages.', 'Bonus: 微信 = WeChat, 语音 = voice message.'],
+  ['M', 'Roshi，你听得懂我的语音吗？', 'Roshi, nǐ tīng de dǒng wǒ de yǔyīn ma?', 'Roshi, can you understand my voice messages?', 'Verb + 得 + result = can manage it.'],
+  ['R', '听得懂！你说慢一点儿，我就听得懂。', 'Tīng de dǒng! Nǐ shuō màn yìdiǎnr, wǒ jiù tīng de dǒng.', 'I can! If you talk slowly, I understand.', 'If A, 就 B: just slow down and I get it.'],
+  ['M', '我的猫不见了！你看见它了吗？', 'Wǒ de māo bú jiàn le! Nǐ kànjiàn tā le ma?', 'My cat’s gone! Have you seen her?', '看见 = look + see (result).'],
+  ['R', '没看见。你找了吗？', 'Méi kànjiàn. Nǐ zhǎo le ma?', 'No. Did you look for her?', '没看见 = didn’t see.'],
+  ['M', '找了，可是没找到。', 'Zhǎo le, kěshì méi zhǎodào.', 'I looked, but couldn’t find her.', '找 = look for; 找到 = actually find.'],
+  ['R', '你在家里找了吗？椅子下边呢？', 'Nǐ zài jiā lǐ zhǎo le ma? Yǐzi xiàbian ne?', 'Did you look at home? Under the chair?', 'Place + 下边 = under it.'],
+  ['M', '啊！我找到了！它在椅子下边睡觉！', 'Ā! Wǒ zhǎodào le! Tā zài yǐzi xiàbian shuìjiào!', 'Ah! Found her! She’s sleeping under the chair!', '它 = it (animals).'],
+  ['R', '太好了！你今天晚上睡得好了。', 'Tài hǎo le! Nǐ jīntiān wǎnshang shuì de hǎo le.', 'Great! You can sleep well tonight.', '睡得好 = sleep well.'],
+  ['M', '谢谢你！你的语音我都听懂了。', 'Xièxie nǐ! Nǐ de yǔyīn wǒ dōu tīngdǒng le.', 'Thank you! I understood all your voice messages.', 'Topic first: your voice messages, I understood all.'],
+  ['R', '那我们明天在咖啡店见？', 'Nà wǒmen míngtiān zài kāfēi diàn jiàn?', 'Then see you at the café tomorrow?', '在 + place + 见 = meet at.'],
+  ['M', '好！明天见！', 'Hǎo! Míngtiān jiàn!', 'Yes! See you tomorrow!', '明天见 = see you tomorrow.']
+]},
+{ id: 'shenzhen-motors', level: 4, title: '深圳买电机', en: 'Buying Motors in Shenzhen', focus: 'Direction complements (走进) · potential 带得回去 · 还是 · haggling',
+  bonus: [w('深圳', 'Shēnzhèn', 'Shenzhen'), w('电机', 'diànjī', 'electric motor'), w('机器人', 'jīqìrén', 'robot'), w('带', 'dài', 'to carry, bring')], words: [w('电机', 'diànjī', 'electric motor'), w('机器人', 'jīqìrén', 'robot'), w('带得回去', 'dài de huíqu', 'can carry back'), w('还是', 'háishi', 'or (in questions)'), w('第一', 'dì-yī', 'first')],
+  gist: [q('What is Roshi shopping for?', ['Motors for a robot', 'A new phone', 'Clothes'], 0), q('How many does Roshi buy?', ['Ten', 'Two', 'Twenty-five'], 0), q('What’s the final price?', ['200 yuan', '250 yuan', '25 yuan'], 0)],
+  lines: [
+  ['N', '今天是我在深圳的第一天。', 'Jīntiān shì wǒ zài Shēnzhèn de dì-yī tiān.', 'Today is my first day in Shenzhen.', '第一 keeps its 1st tone.'],
+  ['N', '我走进了一个很大的电脑商店。', 'Wǒ zǒujìnle yí gè hěn dà de diànnǎo shāngdiàn.', 'I walk into a huge electronics store.', 'Direction complement: walk + in.'],
+  ['R', '你好！你们有电机吗？', 'Nǐ hǎo! Nǐmen yǒu diànjī ma?', 'Hi! Do you have motors?', 'Bonus: 电机 = electric motor.'],
+  ['B', '有！你要大的还是小的？', 'Yǒu! Nǐ yào dà de háishi xiǎo de?', 'Yes! Big ones or small ones?', '的 here = “ones”.'],
+  ['R', '小的。我想做一个小机器人。', 'Xiǎo de. Wǒ xiǎng zuò yí gè xiǎo jīqìrén.', 'Small. I want to build a little robot.', 'Bonus: 机器人 = robot.'],
+  ['B', '你看这个，很好，也很便宜。', 'Nǐ kàn zhège, hěn hǎo, yě hěn piányi.', 'Look at this one, good and cheap.', '你看 = look. 也很便宜 = cheap too.'],
+  ['R', '多少钱一个？', 'Duōshao qián yí gè?', 'How much each?', '多少钱一个 = how much for one.'],
+  ['B', '二十五块。', 'Èrshíwǔ kuài.', '25 yuan.', '二十五 = two-ten-five.'],
+  ['R', '我要十个。两百块可以吗？', 'Wǒ yào shí gè. Liǎngbǎi kuài kěyǐ ma?', 'I’ll take ten. Will you do 200?', 'Haggle by naming your price + 可以吗？'],
+  ['B', '可以。十个电机，你一个人带得回去吗？', 'Kěyǐ. Shí gè diànjī, nǐ yí gè rén dài de huíqu ma?', 'OK. Ten motors, can you carry them back alone?', 'Potential: 带得回去 = able to carry back.'],
+  ['R', '带得回去！它们很小。', 'Dài de huíqu! Tāmen hěn xiǎo.', 'Sure! They’re small.', '它们 = they (things).'],
+  ['B', '你的中文不错！', 'Nǐ de Zhōngwén búcuò!', 'Your Chinese is pretty good!', '不错 = not bad, pretty good.'],
+  ['R', '谢谢！我还在学。', 'Xièxie! Wǒ hái zài xué.', 'Thanks! Still learning.', '还在 = still (doing).']
+]},
+{ id: 'supplier-voice', level: 4, title: '工厂的语音', en: 'Voice Notes with the Factory', focus: '就 vs 才 with time · 把 · 听懂 · WeChat voice-note style',
+  bonus: [w('电机', 'diànjī', 'electric motor'), w('寄', 'jì', 'to mail, ship'), w('懂', 'dǒng', 'to understand'), w('视频', 'shìpín', 'video')], words: [w('寄', 'jì', 'to ship'), w('能', 'néng', 'can (possible)'), w('一会儿', 'yíhuìr', 'in a moment'), w('快', 'kuài', 'fast'), w('听懂', 'tīngdǒng', 'to understand (by ear)')],
+  gist: [q('What will the factory do tomorrow?', ['Ship the motors', 'Make new motors', 'Call the bank'], 0), q('How long did last month’s order take?', ['Fifteen days', 'Seven days', 'Two days'], 0), q('What problem does Roshi have?', ['She talks too fast', 'The price is high', 'The motors are broken'], 0)],
+  lines: [
+  ['B', 'Roshi，你好！你要的电机，我们做好了。', 'Roshi, nǐ hǎo! Nǐ yào de diànjī, wǒmen zuòhǎo le.', 'Hi Roshi! The motors you wanted are ready.', 'Clause + 的 + noun: the motors [you wanted].'],
+  ['R', '太好了！你们可以把电机寄到美国吗？', 'Tài hǎo le! Nǐmen kěyǐ bǎ diànjī jìdào Měiguó ma?', 'Great! Can you ship them to the US?', '把 + thing + 寄到 + place. Bonus: 寄 = ship.'],
+  ['B', '可以。明天就寄。', 'Kěyǐ. Míngtiān jiù jì.', 'Yes. We’ll ship tomorrow.', '就 = as soon as tomorrow.'],
+  ['R', '几天能到？', 'Jǐ tiān néng dào?', 'How many days to arrive?', '能 = can (possible).'],
+  ['B', '七天就能到。', 'Qī tiān jiù néng dào.', 'Just seven days.', '就 = only, that quick.'],
+  ['R', '七天？上个月的电机，十五天才到。', 'Qī tiān? Shàng gè yuè de diànjī, shíwǔ tiān cái dào.', 'Seven? Last month’s motors took fifteen days.', '才 = that late.'],
+  ['B', '对不起，上个月我们太忙了。', 'Duìbuqǐ, shàng gè yuè wǒmen tài máng le.', 'Sorry, we were swamped last month.', '上个月 = last month. 太忙了 = too busy.'],
+  ['R', '没关系。你可以先给我看看吗？', 'Méi guānxi. Nǐ kěyǐ xiān gěi wǒ kànkan ma?', 'No problem. Can you show me first?', '先 = first.'],
+  ['B', '好，我一会儿给你打视频电话。', 'Hǎo, wǒ yíhuìr gěi nǐ dǎ shìpín diànhuà.', 'OK, I’ll video call you in a bit.', '一会儿 = in a moment. 视频 = video.'],
+  ['R', '你说得有点儿快，我没听懂。', 'Nǐ shuō de yǒudiǎnr kuài, wǒ méi tīngdǒng.', 'You’re talking a bit fast, I didn’t catch that.', '没听懂 = didn’t understand.'],
+  ['B', '好，我说慢一点儿：一会儿，我，给你，打电话。', 'Hǎo, wǒ shuō màn yìdiǎnr: yíhuìr, wǒ, gěi nǐ, dǎ diànhuà.', 'OK, slower: in a bit, I, call you.', 'Chunked slowly, like a voice note replay.'],
+  ['R', '听懂了！谢谢！', 'Tīngdǒng le! Xièxie!', 'Got it! Thanks!', '听懂了 = understood (result).']
+]},
+{ id: 'phone-broken', level: 4, title: '手机打不开了', en: 'My Phone Won’t Turn On', focus: 'Potential complements: 打不开, 修得好, 修不完 · 走过去 · 就',
+  bonus: [w('修', 'xiū', 'to repair'), w('路上', 'lùshang', 'on the street, on the way')], words: [w('打不开', 'dǎ bu kāi', 'can’t open / won’t turn on'), w('修', 'xiū', 'to repair'), w('修得好', 'xiū de hǎo', 'can be fixed'), w('从', 'cóng', 'from'), w('怎么了', 'zěnme le', 'what’s wrong')],
+  gist: [q('What’s wrong?', ['The phone won’t turn on', 'The phone is lost', 'The phone is too slow'], 0), q('Can it be fixed today?', ['No, tomorrow morning', 'Yes, in an hour', 'It can’t be fixed'], 0), q('How far is the shop?', ['Five minutes on foot', 'An hour by car', 'Next to the hospital'], 0)],
+  lines: [
+  ['N', '晚上，我的手机打不开了。', 'Wǎnshang, wǒ de shǒujī dǎ bu kāi le.', 'In the evening, my phone won’t turn on.', '打不开 = can’t get it open/on.'],
+  ['N', '我在路上问了一个人。', 'Wǒ zài lùshang wènle yí gè rén.', 'I ask someone on the street.', '问 = ask a question.'],
+  ['R', '请问，这儿有修手机的店吗？', 'Qǐngwèn, zhèr yǒu xiū shǒujī de diàn ma?', 'Excuse me, is there a phone repair shop here?', '[修手机]的店 = a shop that fixes phones.'],
+  ['K', '有！你从这儿走过去，五分钟就到。', 'Yǒu! Nǐ cóng zhèr zǒu guòqu, wǔ fēnzhōng jiù dào.', 'Yes! Walk over from here, five minutes.', '走过去 = walk over there.'],
+  ['N', '我走进了店里。', 'Wǒ zǒujìnle diàn lǐ.', 'I walk into the shop.', '走进 = walk in. 店里 = inside the shop.'],
+  ['B', '你的手机怎么了？', 'Nǐ de shǒujī zěnme le?', 'What’s up with your phone?', '怎么了 = what happened?'],
+  ['R', '它打不开了。你修得好吗？', 'Tā dǎ bu kāi le. Nǐ xiū de hǎo ma?', 'It won’t turn on. Can you fix it?', '修得好 = able to fix.'],
+  ['B', '我看一下……修得好。', 'Wǒ kàn yíxià…… xiū de hǎo.', 'Let me see… yes, I can.', '看一下 = take a quick look.'],
+  ['R', '今天修得完吗？', 'Jīntiān xiū de wán ma?', 'Can you finish today?', '修得完 = can finish fixing.'],
+  ['B', '今天修不完，明天上午就好了。', 'Jīntiān xiū bu wán, míngtiān shàngwǔ jiù hǎo le.', 'Not today. It’ll be ready tomorrow morning.', '修不完 = can’t finish.'],
+  ['R', '好。我明天十点来。', 'Hǎo. Wǒ míngtiān shí diǎn lái.', 'OK. I’ll come at ten tomorrow.', '明天 + time + 来.'],
+  ['B', '没问题！', 'Méi wèntí!', 'No problem!', '没问题 = no problem.']
+]},
+/* ======================= LEVEL 5 ======================= */
+{ id: 'rainy-rush', level: 5, title: '因为下雨，所以……', en: 'Because It Rained…', focus: '因为…所以 · 虽然…但是 · 如果…就 · 一边…一边',
+  bonus: [w('外卖', 'wàimài', 'takeout'), w('路上', 'lùshang', 'on the way'), w('特别', 'tèbié', 'especially')], words: [w('因为', 'yīnwèi', 'because'), w('所以', 'suǒyǐ', 'so'), w('虽然', 'suīrán', 'although'), w('但是', 'dànshì', 'but'), w('如果', 'rúguǒ', 'if')],
+  gist: [q('Why are there so many orders?', ['It’s raining hard', 'It’s a holiday', 'It’s very hot'], 0), q('What does Roshi do while driving?', ['Listens to Chinese', 'Eats', 'Talks to Xiaomei'], 0), q('What does the customer insist on?', ['Giving extra money', 'A discount', 'Calling again'], 0)],
+  lines: [
+  ['N', '因为今天下大雨，所以外卖特别多。', 'Yīnwèi jīntiān xià dà yǔ, suǒyǐ wàimài tèbié duō.', 'It’s pouring today, so there are tons of orders.', '因为 A，所以 B.'],
+  ['N', '虽然我有点儿累，但是我很高兴。', 'Suīrán wǒ yǒudiǎnr lèi, dànshì wǒ hěn gāoxìng.', 'I’m a bit tired, but I’m happy.', '虽然 A，但是 B.'],
+  ['K', '你好，我的外卖到了吗？', 'Nǐ hǎo, wǒ de wàimài dào le ma?', 'Hi, is my food here?', '到了吗？ = has it arrived?'],
+  ['R', '快到了！因为路上车很多，所以我晚了十分钟。', 'Kuài dào le! Yīnwèi lùshang chē hěn duō, suǒyǐ wǒ wǎnle shí fēnzhōng.', 'Almost! Traffic’s heavy, so I’m ten minutes late.', '快…了 = about to.'],
+  ['K', '没关系。如果你到了，就给我打电话。', 'Méi guānxi. Rúguǒ nǐ dào le, jiù gěi wǒ dǎ diànhuà.', 'No worries. When you arrive, call me.', '如果 first, 就 in the second half.'],
+  ['N', '我一边开车，一边听中文。', 'Wǒ yìbiān kāichē, yìbiān tīng Zhōngwén.', 'I listen to Chinese while I drive.', '一边 A，一边 B: one subject, two actions.'],
+  ['N', '虽然雨很大，但是我开得很慢，很小心。', 'Suīrán yǔ hěn dà, dànshì wǒ kāi de hěn màn, hěn xiǎoxīn.', 'The rain is heavy, but I drive slow and careful.', '很小心 = careful.'],
+  ['R', '你好，你的外卖！', 'Nǐ hǎo, nǐ de wàimài!', 'Hi, here’s your food!', '你的外卖 = your food.'],
+  ['K', '谢谢！因为下雨，我多给你一点儿钱。', 'Xièxie! Yīnwèi xià yǔ, wǒ duō gěi nǐ yìdiǎnr qián.', 'Thanks! Because of the rain, here’s a bit extra.', '多 + verb = give more.'],
+  ['R', '不用，不用！', 'Bú yòng, bú yòng!', 'No need, no need!', '不用 = no need.'],
+  ['K', '如果你不要，我就不高兴了！', 'Rúguǒ nǐ bú yào, wǒ jiù bù gāoxìng le!', 'If you don’t take it, I’ll be upset!', '如果 A，就 B. 不高兴了 = would get upset.'],
+  ['R', '那……谢谢你！', 'Nà…… xièxie nǐ!', 'Well… thank you!', '那 = well, then.']
+]},
+{ id: 'one-word-a-day', level: 5, title: '一天一个字', en: 'One Word a Day', focus: '虽然…但是 · 如果…就 · 因为 · 把 · learning by ear',
+  bonus: [w('忘', 'wàng', 'to forget'), w('每天', 'měitiān', 'every day')], words: [w('虽然', 'suīrán', 'although'), w('认识', 'rènshi', 'to recognise'), w('忘', 'wàng', 'to forget'), w('只', 'zhǐ', 'only'), w('新', 'xīn', 'new')],
+  gist: [q('How long does Roshi listen each day?', ['Ten minutes', 'One hour', 'Two minutes'], 0), q('How many new words does Roshi learn a day?', ['One', 'Five', 'Ten'], 0), q('Why only that many?', ['Otherwise Roshi forgets them all', 'No time', 'The teacher said so'], 0)],
+  lines: [
+  ['L', 'Roshi，你这个星期怎么样？', 'Roshi, nǐ zhège xīngqī zěnmeyàng?', 'Roshi, how’s your week?', '这个星期 = this week.'],
+  ['R', '虽然很忙，但是我每天都听中文。', 'Suīrán hěn máng, dànshì wǒ měitiān dōu tīng Zhōngwén.', 'Busy, but I listen to Chinese every day.', '虽然 A，但是 B. 每天都 = every day.'],
+  ['L', '你每天听几分钟？', 'Nǐ měitiān tīng jǐ fēnzhōng?', 'How many minutes a day?', '几分钟 = how many minutes.'],
+  ['R', '十分钟。虽然我不是都知道，但是我知道他们在说什么。', 'Shí fēnzhōng. Suīrán wǒ bú shì dōu zhīdào, dànshì wǒ zhīdào tāmen zài shuō shénme.', 'Ten. I don’t catch everything, but I get the gist.', 'Tolerating gaps = gist listening.'],
+  ['L', '很好！如果有一个字你不认识呢？', 'Hěn hǎo! Rúguǒ yǒu yí gè zì nǐ bú rènshi ne?', 'Great! What if there’s a word you don’t know?', '如果…呢？ = what if…?'],
+  ['R', '我就把它写在手机上。', 'Wǒ jiù bǎ tā xiě zài shǒujī shang.', 'I write it down on my phone.', '把 + 它 + 写在 + place.'],
+  ['R', '但是我一天只学一个新字。', 'Dànshì wǒ yì tiān zhǐ xué yí gè xīn zì.', 'But I only learn one new word a day.', 'The one-gap-word rule.'],
+  ['L', '为什么只学一个？', 'Wèishénme zhǐ xué yí gè?', 'Why only one?', '为什么 = why. 只 zhǐ = only.'],
+  ['R', '因为如果学得太多，我就都忘了。', 'Yīnwèi rúguǒ xué de tài duō, wǒ jiù dōu wàng le.', 'Because if I learn too many, I forget them all.', 'Connectors can stack: 因为 + 如果…就.'],
+  ['L', '虽然很慢，但是很好。', 'Suīrán hěn màn, dànshì hěn hǎo.', 'It’s slow, but it’s good.', '虽然慢，但是好.'],
+  ['L', '一个一个地学吧！', 'Yí gè yí gè de xué ba!', 'Learn them one by one!', 'AA + 地 + verb = manner.'],
+  ['R', '谢谢老师！明天见！', 'Xièxie lǎoshī! Míngtiān jiàn!', 'Thanks! See you tomorrow!', '明天见 = see you tomorrow.']
+]},
+{ id: 'coffee-and-charts', level: 5, title: '一边喝咖啡，一边交易', en: 'Coffee and Charts', focus: '一边…一边 · 如果…呢 · 虽然…但是 · 不…了',
+  bonus: [w('赚', 'zhuàn', 'to earn, make (money)'), w('走路', 'zǒulù', 'to walk'), w('每天', 'měitiān', 'every day')], words: [w('一边', 'yìbiān', 'while (doing)'), w('交易', 'jiāoyì', 'to trade'), w('赚', 'zhuàn', 'to earn'), w('走路', 'zǒulù', 'to walk'), w('错', 'cuò', 'wrong')],
+  gist: [q('What does Roshi do at 9:30?', ['Day trades', 'Goes to the gym', 'Delivers food'], 0), q('What does Sister Wang warn about?', ['Buying the wrong thing while eating', 'Drinking too much coffee', 'Walking in the rain'], 0), q('Did Roshi make money?', ['A little', 'A lot', 'No, lost money'], 0)],
+  lines: [
+  ['N', '每天早上，我一边喝咖啡，一边看手机。', 'Měitiān zǎoshang, wǒ yìbiān hē kāfēi, yìbiān kàn shǒujī.', 'Every morning I check my phone over coffee.', '一边…一边 = while.'],
+  ['N', '九点半，我一边看电脑，一边做日内交易。', 'Jiǔ diǎn bàn, wǒ yìbiān kàn diànnǎo, yìbiān zuò rìnèi jiāoyì.', 'At 9:30 I watch the screen and day trade.', 'Two actions, one subject: 一边 A，一边 B.'],
+  ['G', 'Roshi，你在做什么？', 'Roshi, nǐ zài zuò shénme?', 'Roshi, what are you up to?', '在做什么 = doing right now.'],
+  ['R', '我一边吃早饭，一边交易。', 'Wǒ yìbiān chī zǎofàn, yìbiān jiāoyì.', 'Eating breakfast and trading.', 'Same pattern, shorter.'],
+  ['G', '一边吃饭一边交易？如果你买错了呢？', 'Yìbiān chīfàn yìbiān jiāoyì? Rúguǒ nǐ mǎi cuò le ne?', 'Eating while trading? What if you buy the wrong thing?', '买错 = buy wrongly (result).'],
+  ['R', '你说得对。我不吃了，先交易。', 'Nǐ shuō de duì. Wǒ bù chī le, xiān jiāoyì.', 'You’re right. I’ll stop eating and trade first.', '说得对 = you’re right. 不…了 = stop doing.'],
+  ['N', '十一点，我卖了，赚了一点儿钱。', 'Shíyī diǎn, wǒ mài le, zhuànle yìdiǎnr qián.', 'At eleven I sold and made a little money.', 'Bonus: 赚 = earn.'],
+  ['N', '中午，我一边走路，一边听中文。', 'Zhōngwǔ, wǒ yìbiān zǒulù, yìbiān tīng Zhōngwén.', 'At noon I listen to Chinese while I walk.', '走路 = walk.'],
+  ['N', '虽然只有三十分钟，但是我学了很多。', 'Suīrán zhǐ yǒu sānshí fēnzhōng, dànshì wǒ xuéle hěn duō.', 'It’s only thirty minutes, but I learn a lot.', '只有 = only have.'],
+  ['G', '今天怎么样？', 'Jīntiān zěnmeyàng?', 'How was today?', '怎么样 = how was it?'],
+  ['R', '很好！虽然很忙，但是我很高兴。', 'Hěn hǎo! Suīrán hěn máng, dànshì wǒ hěn gāoxìng.', 'Great! Busy, but happy.', '虽然 A，但是 B.']
+]},
+{ id: 'beach-plan', level: 5, title: '除了你以外', en: 'Besides You', focus: '除了…以外，还/都 · 如果…就 · 还是 vs 或者',
+  bonus: [w('海边', 'hǎibiān', 'beach'), w('除了', 'chúle', 'besides, except')], words: [w('除了…以外', 'chúle… yǐwài', 'besides, apart from'), w('时间', 'shíjiān', 'time'), w('火车', 'huǒchē', 'train'), w('谁', 'shéi', 'who'), w('海边', 'hǎibiān', 'beach')],
+  gist: [q('Where are they going?', ['The beach', 'Shenzhen', 'A café'], 0), q('How will they get there?', ['Roshi drives', 'Train', 'Plane'], 0), q('Who else is coming?', ['Sister Wang and her boyfriend', 'Teacher Li', 'Nobody'], 0)],
+  lines: [
+  ['M', '这个星期六你有时间吗？', 'Zhège xīngqīliù nǐ yǒu shíjiān ma?', 'Are you free this Saturday?', '有时间 = to be free.'],
+  ['R', '除了上午工作以外，我都有时间。', 'Chúle shàngwǔ gōngzuò yǐwài, wǒ dōu yǒu shíjiān.', 'Apart from working in the morning, I’m free.', '除了 A 以外，都 = except A, all.'],
+  ['M', '我们去海边吧！', 'Wǒmen qù hǎibiān ba!', 'Let’s go to the beach!', '吧 = let’s.'],
+  ['R', '好啊！除了你以外，还有谁去？', 'Hǎo a! Chúle nǐ yǐwài, hái yǒu shéi qù?', 'Sure! Who else is going besides you?', '除了 A 以外，还 = besides A, also.'],
+  ['M', '除了我以外，还有王姐和她男朋友。', 'Chúle wǒ yǐwài, hái yǒu Wáng jiě hé tā nánpéngyou.', 'Besides me, Sister Wang and her boyfriend.', '还有 = and also.'],
+  ['R', '我们开车去还是坐火车去？', 'Wǒmen kāichē qù háishi zuò huǒchē qù?', 'Do we drive or take the train?', '还是 = or (questions only).'],
+  ['M', '如果开车，就要两个小时。', 'Rúguǒ kāichē, jiù yào liǎng gè xiǎoshí.', 'If we drive, it takes two hours.', '要 = takes (time).'],
+  ['M', '如果坐火车，就要三个小时。', 'Rúguǒ zuò huǒchē, jiù yào sān gè xiǎoshí.', 'By train it’s three hours.', '如果 A，就 B.'],
+  ['R', '那我开车吧。除了水以外，我们还要买什么？', 'Nà wǒ kāichē ba. Chúle shuǐ yǐwài, wǒmen hái yào mǎi shénme?', 'Then I’ll drive. Besides water, what else do we need?', '那 = then. 还要 = still need.'],
+  ['M', '除了水以外，还要买水果和面包。', 'Chúle shuǐ yǐwài, hái yào mǎi shuǐguǒ hé miànbāo.', 'Fruit and bread, besides water.', 'Same 除了…以外 frame, answered.'],
+  ['R', '虽然我不会做饭，但是我会买饭！', 'Suīrán wǒ bú huì zuòfàn, dànshì wǒ huì mǎi fàn!', 'I can’t cook, but I can buy food!', '不会做饭 = can’t cook; 会买饭 = can buy food.'],
+  ['M', '太好了！星期六见！', 'Tài hǎo le! Xīngqīliù jiàn!', 'Perfect! See you Saturday!', 'Day + 见 = see you then.']
+]},
+{ id: 'if-i-go-to-china', level: 5, title: '如果我去中国', en: 'If I Go to China', focus: '如果…就 · 虽然…但是 · 因为 · the three rescue phrases in flow',
+  bonus: [w('深圳', 'Shēnzhèn', 'Shenzhen'), w('机器人', 'jīqìrén', 'robot'), w('懂', 'dǒng', 'to understand'), w('英文', 'Yīngwén', 'English')], words: [w('如果', 'rúguǒ', 'if'), w('问题', 'wèntí', 'problem, question'), w('听不懂', 'tīng bu dǒng', 'can’t understand'), w('英文', 'Yīngwén', 'English'), w('再说一遍', 'zài shuō yíbiàn', 'say it again')],
+  gist: [q('Where will Roshi go first?', ['Shenzhen', 'Beijing', 'Hawaii'], 0), q('What worries Roshi?', ['People talk too fast', 'Food is too expensive', 'The plane'], 0), q('What does Xiaomei say NOT to do?', ['Switch to English', 'Ask questions', 'Take taxis'], 0)],
+  lines: [
+  ['M', '如果你明年去中国，你想去哪儿？', 'Rúguǒ nǐ míngnián qù Zhōngguó, nǐ xiǎng qù nǎr?', 'If you go to China next year, where do you want to go?', '如果 always comes first.'],
+  ['R', '如果有时间，我就先去深圳看机器人。', 'Rúguǒ yǒu shíjiān, wǒ jiù xiān qù Shēnzhèn kàn jīqìrén.', 'If I have time, Shenzhen first, to see robots.', '如果 + condition，我就 + plan.'],
+  ['M', '你会说中文，所以没问题。', 'Nǐ huì shuō Zhōngwén, suǒyǐ méi wèntí.', 'You speak Chinese, so no problem.', '所以 = so.'],
+  ['R', '虽然我会说一点儿，但是中国人说得太快了。', 'Suīrán wǒ huì shuō yìdiǎnr, dànshì Zhōngguó rén shuō de tài kuài le.', 'I can say a bit, but people talk so fast.', '说得太快了 = talk too fast.'],
+  ['M', '如果他们说得太快，你就说：“你可以说慢一点吗？”', 'Rúguǒ tāmen shuō de tài kuài, nǐ jiù shuō: “Nǐ kěyǐ shuō màn yìdiǎn ma?”', 'If they’re too fast, say: “Could you speak slower?”', 'Rescue phrase #1.'],
+  ['R', '如果我还是听不懂呢？', 'Rúguǒ wǒ háishi tīng bu dǒng ne?', 'And if I still don’t get it?', '听不懂 = can’t understand.'],
+  ['M', '那你就说：“你可以再说一遍吗？”', 'Nà nǐ jiù shuō: “Nǐ kěyǐ zài shuō yíbiàn ma?”', 'Then say: “Can you say it again?”', 'Rescue phrase #2.'],
+  ['R', '如果我不知道一个字是什么意思呢？', 'Rúguǒ wǒ bù zhīdào yí gè zì shì shénme yìsi ne?', 'What if I don’t know what a word means?', '一个字 = a word. 什么意思 = what meaning.'],
+  ['M', '你就问：“这个是什么意思？”', 'Nǐ jiù wèn: “Zhège shì shénme yìsi?”', 'Just ask: “What does this mean?”', 'Rescue phrase #3.'],
+  ['R', '好！不要说英文，对吗？', 'Hǎo! Bú yào shuō Yīngwén, duì ma?', 'Got it! Don’t switch to English, right?', '不要 = don’t. 对吗？ = right?'],
+  ['M', '对！因为如果你说英文，他们就不说中文了。', 'Duì! Yīnwèi rúguǒ nǐ shuō Yīngwén, tāmen jiù bù shuō Zhōngwén le.', 'Right! If you speak English, they’ll stop speaking Chinese.', '因为 + 如果…就: connectors stack.']
+]},
+{ id: 'roshi-day', level: 5, title: 'Roshi的一天', en: 'A Day in Roshi’s Life', focus: 'All connectors in natural flow: 除了, 因为, 一边, 虽然, 如果, 就',
+  bonus: [w('健身房', 'jiànshēnfáng', 'gym'), w('赚', 'zhuàn', 'to earn'), w('等', 'děng', 'to wait'), w('送', 'sòng', 'to deliver')], words: [w('除了', 'chúle', 'besides'), w('有时候', 'yǒu shíhou', 'sometimes'), w('等', 'děng', 'to wait'), w('比', 'bǐ', 'than'), w('明年', 'míngnián', 'next year')],
+  gist: [q('What does Roshi do first each morning?', ['Goes to the gym', 'Delivers food', 'Calls Xiaomei'], 0), q('How many cats does Roshi have?', ['Two', 'Six', 'Many'], 0), q('What happens next year?', ['Roshi goes to China', 'Roshi stops trading', 'Roshi moves to Hawaii'], 0)],
+  lines: [
+  ['N', '我叫Roshi。除了学中文以外，我还喜欢去健身房和炒股。', 'Wǒ jiào Roshi. Chúle xué Zhōngwén yǐwài, wǒ hái xǐhuan qù jiànshēnfáng hé chǎogǔ.', 'I’m Roshi. Besides Chinese, I love the gym and trading.', '除了 A 以外，还 B = besides A, also B.'],
+  ['N', '我天天早上六点就起床了。', 'Wǒ tiāntiān zǎoshang liù diǎn jiù qǐchuáng le.', 'Every morning I’m up by six.', '天天 = every day. 就 = early.'],
+  ['N', '因为早上人不多，所以我先去健身房。', 'Yīnwèi zǎoshang rén bù duō, suǒyǐ wǒ xiān qù jiànshēnfáng.', 'The gym is quiet early, so I go there first.', '因为 A，所以 B.'],
+  ['N', '九点半，我一边喝咖啡，一边做日内交易。', 'Jiǔ diǎn bàn, wǒ yìbiān hē kāfēi, yìbiān zuò rìnèi jiāoyì.', 'At 9:30 I day trade over coffee.', '一边 A，一边 B.'],
+  ['N', '虽然有时候不赚钱，但是我学了很多。', 'Suīrán yǒu shíhou bú zhuàn qián, dànshì wǒ xuéle hěn duō.', 'Some days I don’t make money, but I learn a lot.', '有时候 = sometimes.'],
+  ['N', '下午，我开车送外卖。如果下雨，外卖就特别多。', 'Xiàwǔ, wǒ kāichē sòng wàimài. Rúguǒ xià yǔ, wàimài jiù tèbié duō.', 'Afternoons I drive deliveries. When it rains, orders pile up.', '如果下雨，就 = whenever it rains.'],
+  ['N', '晚上回家，我的两只猫都在等我。', 'Wǎnshang huí jiā, wǒ de liǎng zhī māo dōu zài děng wǒ.', 'When I get home, my two cats are waiting.', '两只猫 = two cats.'],
+  ['N', '它们很可爱。不是“很多”，是“很可爱”！', 'Tāmen hěn kě’ài. Bú shì “hěn duō”, shì “hěn kě’ài”!', 'They’re cute. Not “many”, “cute”!', 'The classic slip, fixed for good.'],
+  ['N', '睡觉以前，我一边听中文，一边说中文。', 'Shuìjiào yǐqián, wǒ yìbiān tīng Zhōngwén, yìbiān shuō Zhōngwén.', 'Before bed, I listen and speak along.', 'Shadowing!'],
+  ['N', '如果有一个字我不认识，我就把它写下来。', 'Rúguǒ yǒu yí gè zì wǒ bú rènshi, wǒ jiù bǎ tā xiě xiàlái.', 'If there’s a word I don’t know, I write it down.', '写下来 = write down.'],
+  ['N', '但是一天只写一个。', 'Dànshì yì tiān zhǐ xiě yí gè.', 'But only one a day.', '只 zhǐ = only. 一天 = a day.'],
+  ['N', '虽然我的中文还不太好，但是天天都比昨天好一点儿。', 'Suīrán wǒ de Zhōngwén hái bú tài hǎo, dànshì tiāntiān dōu bǐ zuótiān hǎo yìdiǎnr.', 'My Chinese still isn’t great, but every day it’s a bit better than yesterday.', '比 + adj + 一点儿.'],
+  ['N', '明年，我就要去中国了！', 'Míngnián, wǒ jiù yào qù Zhōngguó le!', 'Next year, I’m going to China!', '就要…了 = about to.']
+]},
+];
+const STORIES = RAW.map((s, i) => ({
+  ...s, n: i + 1,
+  lines: s.lines.map(([speaker, hz, py, en, note]) => ({ speaker, hz, py, en, note }))
+}));
+if (typeof module !== 'undefined') module.exports = { CAST, LEVELS, STORIES };
+</script>
+<script>{
+const $ = id => document.getElementById(id), $app = $('app'), $looper = $('looper'), player = $('player');
+const KEY = 'mandarin-stories.v1', GAME = 'mandarin-stories';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const byId = Object.fromEntries(STORIES.map(s => [s.id, s]));
+const LADDER = ['Pinyin + Hanzi', 'Hanzi only', 'Ears only'];
+const SPEEDS = { s: '0.75×', n: '1.0×' };
+const say = msg => { $('live').textContent = msg; };
+
+/* ---------- saving ---------- */
+let S = { ladder: 0, target: 8, ramp: false, speed: 'n', stories: {} }, canSave = true;
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    if ([0, 1, 2].includes(o.ladder)) S.ladder = o.ladder;
+    if (Number.isInteger(o.target) && o.target >= 1 && o.target <= 50) S.target = o.target;
+    S.ramp = o.ramp === true; if (o.speed in SPEEDS) S.speed = o.speed;
+    for (const [id, r] of Object.entries(o.stories || {})) if (byId[id] && r && typeof r === 'object') {
+      const n = { reps: Number.isInteger(r.reps) && r.reps > 0 ? r.reps : 0 };
+      if (Array.isArray(r.gist) && r.gist.length === 2 && r.gist.every(Number.isInteger)) n.gist = r.gist;
+      if (Number.isInteger(r.done)) n.done = r.done;
+      if (typeof r.word === 'string') n.word = r.word;
+      S.stories[id] = n;
+    }
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch (e) { canSave = false; } }
+const rec = id => S.stories[id] || (S.stories[id] = { reps: 0 });
+const isDone = id => !!(S.stories[id] && S.stories[id].gist);
+
+/* ---------- audio: one clip per sentence, browser voice when a clip is missing ---------- */
+let voice = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const clip = (s, i, speed) => `${SITE.audio}${s.id}/${String(i + 1).padStart(2, '0')}-${speed}.mp3`;
+let run = 0, finish = null, guard = 0;
+function stopAudio() { run++; const f = finish; finish = null; clearTimeout(guard); player.onended = player.onerror = null; try { player.pause(); } catch (e) {} hush(); if (f) f('stop'); }
+function speak(text, speed, done) {
+  // Browser voice. Its end event is unreliable on some phones, so a timer also ends the line.
+  const hz = text.replace(/[A-Za-z]+/g, '').replace(/\s/g, ''), ms = Math.max(1200, hz.length * (speed === 's' ? 420 : 300));
+  guard = setTimeout(() => done('voice'), ms + 800);
+  if (!('speechSynthesis' in window)) return;
+  hush(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; if (voice) u.voice = voice; u.rate = speed === 's' ? .65 : .9;
+  u.onend = () => { clearTimeout(guard); done('voice'); }; speechSynthesis.speak(u);
+}
+function playLine(s, i, speed) {
+  return new Promise(resolve => {
+    let over = false, fell = false;
+    const end = how => { if (over) return; over = true; clearTimeout(guard); player.onended = player.onerror = null; if (finish === end) finish = null; resolve(how); };
+    // a missing clip can report twice (error event and a rejected play()), so fall back once
+    const fallback = () => { if (over || fell) return; fell = true; player.onended = player.onerror = null; speak(s.lines[i].hz, speed, end); };
+    finish = end;
+    player.onended = () => end('audio');
+    player.onerror = fallback;
+    player.src = clip(s, i, speed); player.dataset.line = i;
+    const p = player.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') fallback(); });
+  });
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+// Plays lines a..b once. Returns false if something else started or stop was pressed.
+async function playRange(s, a, b, speed, id) {
+  for (let i = a; i <= b; i++) {
+    if (id !== run) return false;
+    mark(i); const how = await playLine(s, i, speed);
+    if (how === 'stop' || id !== run) return false;
+    if (i < b) await pause(180);
+  }
+  return id === run;
+}
+function mark(i) { $app.querySelectorAll('.line').forEach(el => el.classList.toggle('on', +el.dataset.i === i)); const el = $app.querySelector(`.line[data-i="${i}"]`); if (el && el.scrollIntoView && view === 'study') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+/* ---------- views ---------- */
+let story = null, view = 'home', showEn = new Set(), enAll = false, sel = { a: 0, b: 0 }, pickB = false, looping = false, reps = 0, answers = [], checked = false, word = null, gistStart = 0, tick = 0;
+const on = (sel, fn) => $app.querySelectorAll(sel).forEach(b => b.onclick = e => fn(b, e));
+
+function home() {
+  view = 'home'; $app.className = ''; $looper.hidden = true;
+  const done = STORIES.filter(s => isDone(s.id)), next = STORIES.find(s => !isDone(s.id));
+  const totalReps = Object.values(S.stories).reduce((t, r) => t + r.reps, 0);
+  const gs = done.map(s => S.stories[s.id].gist), pct = gs.length ? Math.round(100 * gs.reduce((t, g) => t + g[0], 0) / gs.reduce((t, g) => t + g[1], 0)) : 0;
+  $app.innerHTML = `${SITE.back ? `<a href="${SITE.back}">All games</a>` : ''}
+  <section class="sheet"><b id="done-count">${done.length}</b><h1>Graded Stories</h1><p>${done.length ? `of 30 done · ${totalReps} shadowing reps · gist ${pct}%` : '30 short stories in five levels. Listen once for the gist, then shadow.'}</p></section>
+  ${canSave ? '' : '<p class="note">This browser is not saving progress. Private browsing can cause that.</p>'}
+  ${next ? `<button class="main" data-go="${next.id}">${done.length ? 'Next' : 'Start'}: ${next.n}. ${esc(next.title)}</button>` : '<p class="note">All 30 stories done. Keep shadowing your favourites.</p>'}
+  ${LEVELS.map(l => `<section class="card" data-level="${l.n}"><h3>Level ${l.n} · ${esc(l.name)}</h3><p class="soft">${esc(l.focus)}</p>
+    ${STORIES.filter(s => s.level === l.n).map(s => { const r = S.stories[s.id];
+      return `<button class="story" data-go="${s.id}"><i>${s.n}</i><span>${esc(s.title)}<small>${esc(s.en)} · ${s.lines.length} lines</small></span>${r && r.gist ? `<em class="done">${r.gist[0]}/${r.gist[1]}</em>` : r && r.reps ? `<em>${r.reps} reps</em>` : ''}</button>`; }).join('')}</section>`).join('')}
+  ${done.length ? '<button id="copy">Copy my progress</button><div id="copied"></div>' : ''}`;
+  on('[data-go]', b => { location.hash = b.dataset.go; });
+  const c = $('copy'); if (c) c.onclick = copy;
+}
+
+function ladder() {
+  return `<div class="seg" role="group" aria-label="Assist level">${LADDER.map((t, i) => `<button data-ladder="${i}" aria-pressed="${S.ladder === i}">${t}</button>`).join('')}</div>`;
+}
+function lineHtml(s, l, i, english) {
+  const text = S.ladder === 2 ? `<span class="blind">● ● ● <span class="small">sentence ${i + 1}</span></span>` : `${S.ladder === 0 ? `<span class="py">${esc(l.py)}</span>` : ''}<span class="hz" lang="zh-CN">${esc(l.hz)}</span>`;
+  const en = english && (enAll || showEn.has(i));
+  return `<li><button class="line" data-i="${i}"><span class="who">${esc(CAST[l.speaker].name)}</span>${text}${en ? `<span class="en">${esc(l.en)}</span>${l.note ? `<span class="why">${esc(l.note)}</span>` : ''}` : ''}</button>${english ? `<button class="entap" data-en="${i}" aria-pressed="${en}" aria-label="English for sentence ${i + 1}">EN</button>` : ''}</li>`;
+}
+function head(s) {
+  return `<div class="top"><button id="back">Stories</button><b>Level ${s.level} · ${s.n} of 30</b></div>
+  <h1 lang="zh-CN">${esc(s.title)}</h1><p class="soft">${esc(s.en)} · ${esc(s.focus)}</p>${ladder()}`;
+}
+function wire(s, redraw) {
+  $('back').onclick = () => { location.hash = ''; };
+  on('[data-ladder]', b => { S.ladder = +b.dataset.ladder; save(); redraw(); say(`Assist: ${LADDER[S.ladder]}`); });
+}
+const allWords = s => [...s.words, ...s.bonus.filter(b => !s.words.some(w => w.hz === b.hz))];
+
+function intro(s) {
+  view = 'intro'; $app.className = ''; $looper.hidden = true; stopAudio();
+  $app.innerHTML = `${head(s)}
+  <section class="card"><h2>Timed 1-pass gist</h2><p>Hear the whole story once. No pausing, no replay, no English. Then answer ${s.gist.length} quick questions.</p>
+  <p class="soft">${s.lines.length} sentences · about ${Math.round(s.lines.reduce((t, l) => t + l.hz.length, 0) * .3 + s.lines.length * .5)} seconds</p>
+  <button class="main" id="gist-start">Start the gist pass</button>
+  <button id="gist-skip">Skip to study</button></section>
+  ${s.bonus.length ? `<section class="card"><h3>Glossed bonus words</h3>${s.bonus.map(b => `<p><b lang="zh-CN">${esc(b.hz)}</b> ${esc(b.py)} · <span class="soft">${esc(b.en)}</span></p>`).join('')}</section>` : ''}`;
+  wire(s, () => intro(s));
+  $('gist-start').onclick = () => gistPlay(s);
+  $('gist-skip').onclick = () => study(s);
+}
+
+async function gistPlay(s) {
+  view = 'gist'; stopAudio(); const id = run; gistStart = Date.now();
+  $app.innerHTML = `${head(s)}<section class="card" id="gist"><h2>Listening once</h2><p class="soft">No pausing. Catch the gist, not every word.</p>
+    <div class="timer" id="clock">0:00</div><div class="bar"><i id="prog"></i></div><p class="small" id="where">Sentence 1 of ${s.lines.length}</p>
+    <button id="gist-quit">Stop and go back</button></section><ol class="lines">${s.lines.map((l, i) => lineHtml(s, l, i, false)).join('')}</ol>`;
+  wire(s, () => { if (view === 'gist') $app.querySelectorAll('.lines').forEach(ol => { ol.innerHTML = s.lines.map((l, i) => lineHtml(s, l, i, false)).join(''); }); });
+  on('.line', () => {}); // lines are not tappable during the pass
+  $('gist-quit').onclick = () => intro(s);
+  clearInterval(tick);
+  tick = setInterval(() => { const c = $('clock'), t = Math.floor((Date.now() - gistStart) / 1000); if (c) c.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; else clearInterval(tick); }, 250);
+  for (let i = 0; i < s.lines.length; i++) {
+    if (id !== run) return;
+    const p = $('prog'), w = $('where'); if (p) p.style.width = `${100 * i / s.lines.length}%`; if (w) w.textContent = `Sentence ${i + 1} of ${s.lines.length}`;
+    mark(i); const how = await playLine(s, i, 'n'); if (how === 'stop' || id !== run) return;
+    await pause(250);
+  }
+  clearInterval(tick); if (id === run && view === 'gist') quiz(s, Math.round((Date.now() - gistStart) / 1000));
+}
+
+function quiz(s, secs) {
+  view = 'quiz'; answers = s.gist.map(() => -1); checked = false; word = null;
+  const draw = () => {
+    const right = s.gist.filter((g, i) => answers[i] === g.ok).length;
+    $app.innerHTML = `${head(s)}<section class="card"><h2>Gist check</h2><p class="soft">${secs ? `One pass took ${secs} seconds. ` : ''}Answer from what you caught.</p>
+    ${s.gist.map((g, qi) => `<div class="q" data-q="${qi}"><p>${qi + 1}. ${esc(g.q)}</p>${g.a.map((a, ai) => `<button data-a="${ai}" aria-pressed="${answers[qi] === ai}" class="${checked ? (ai === g.ok ? 'right' : answers[qi] === ai ? 'wrong' : '') : ''}"${checked ? ' disabled' : ''}>${esc(a)}</button>`).join('')}</div>`).join('')}
+    ${checked ? `<p class="note" id="score">${right} of ${s.gist.length} right. English is unlocked.</p>` : `<button class="main" id="check"${answers.includes(-1) ? ' disabled' : ''}>Check answers</button>`}</section>
+    ${checked ? backfill(s) : ''}`;
+    wire(s, draw);
+    on('.q button[data-a]', b => { answers[+b.closest('.q').dataset.q] = +b.dataset.a; draw(); });
+    const c = $('check'); if (c) c.onclick = () => {
+      checked = true; const r = rec(s.id); n = s.gist.filter((g, i) => answers[i] === g.ok).length; r.gist = [Math.max(n, r.gist ? r.gist[0] : 0), s.gist.length]; r.done = Shared.day(); save();
+      Shared.done(GAME); draw(); say(`${n} of ${s.gist.length} right.`);
+    };
+    on('[data-word]', b => { word = b.dataset.word; draw(); });
+    const sv = $('save-word'); if (sv) sv.onclick = () => {
+      const w = allWords(s).find(x => x.hz === word); if (!w) return;
+      Shared.note(GAME, w, false); rec(s.id).word = w.hz; save(); draw(); say(`${w.hz} saved to your missed words.`);
+    };
+    const st = $('study'); if (st) st.onclick = () => study(s);
+  };
+  draw();
+}
+function backfill(s) {
+  const saved = (S.stories[s.id] || {}).word;
+  return `<section class="card" id="backfill"><h2>1-word backfill</h2><p class="soft">Pick the one gap word you want to keep from this story. It goes to your shared missed words, so the other Mandarin games bring it back.</p>
+  <div class="words">${allWords(s).map(w => `<button data-word="${esc(w.hz)}" aria-pressed="${(saved || word) === w.hz}"${saved ? ' disabled' : ''}><span lang="zh-CN">${esc(w.hz)}</span> ${esc(w.py)}<small>${esc(w.en)}</small></button>`).join('')}</div>
+  ${saved ? `<p class="note" id="word-saved">Saved: ${esc(saved)}. One word per story is enough.</p>` : `<button id="save-word"${word ? '' : ' disabled'}>Save this word</button>`}
+  <button class="main" id="study">Open study and shadowing</button></section>`;
+}
+
+function study(s) {
+  view = 'study'; stopAudio(); clearInterval(tick); $app.className = 'study'; looping = false; reps = 0; pickB = false;
+  if (sel.a >= s.lines.length || sel.b >= s.lines.length) sel = { a: 0, b: 0 };
+  const unlocked = isDone(s.id);
+  $app.innerHTML = `${head(s)}
+  ${unlocked ? `<div class="row"><button id="en-all" aria-pressed="${enAll}">${enAll ? 'Hide all English' : 'Show all English'}</button><button id="to-gist">Redo the gist</button></div>` : `<p class="note">English stays hidden until you do the gist pass. Tap EN beside a line to peek.</p><button id="to-gist">Do the gist pass</button>`}
+  <p class="soft">Tap a sentence to loop it. Use “Set B” to loop a run of sentences.</p>
+  <ol class="lines">${s.lines.map((l, i) => lineHtml(s, l, i, true)).join('')}</ol>`;
+  wire(s, () => study(s));
+  on('.line', b => { const i = +b.dataset.i; if (pickB) { sel = { a: Math.min(sel.a, i), b: Math.max(sel.a, i) }; pickB = false; } else sel = { a: i, b: i }; startLoop(s); });
+  on('.entap', b => { const i = +b.dataset.en; showEn.has(i) ? showEn.delete(i) : showEn.add(i); redrawLine(s, i); });
+  const ea = $('en-all'); if (ea) ea.onclick = () => { enAll = !enAll; study(s); };
+  const tg = $('to-gist'); if (tg) tg.onclick = () => intro(s);
+  looper(s); range();
+}
+function redrawLine(s, i) {
+  const li = $app.querySelector(`.line[data-i="${i}"]`).parentNode, tmp = document.createElement('ol');
+  tmp.innerHTML = lineHtml(s, s.lines[i], i, true); li.replaceWith(tmp.firstChild);
+  const el = $app.querySelector(`.line[data-i="${i}"]`); el.onclick = () => { if (pickB) { sel = { a: Math.min(sel.a, i), b: Math.max(sel.a, i) }; pickB = false; } else sel = { a: i, b: i }; startLoop(s); };
+  $app.querySelector(`[data-en="${i}"]`).onclick = () => { showEn.has(i) ? showEn.delete(i) : showEn.add(i); redrawLine(s, i); };
+  range();
+}
+function range() { $app.querySelectorAll('.line').forEach(el => el.classList.toggle('in', +el.dataset.i >= sel.a && +el.dataset.i <= sel.b)); }
+
+/* ---------- shadowing looper ---------- */
+const speedFor = n => S.ramp ? (n < Math.ceil(S.target / 2) ? 's' : 'n') : S.speed;
+function looper(s) {
+  $looper.hidden = false;
+  const label = sel.a === sel.b ? `Sentence ${sel.a + 1}` : `Sentences ${sel.a + 1}–${sel.b + 1}`;
+  $looper.firstElementChild.innerHTML = `<div class="what"><span><b id="range">${label}</b> <span class="pill" id="now-speed">${SPEEDS[looping ? speedFor(reps) : S.ramp ? 's' : S.speed]}</span></span><span id="count" class="${reps >= S.target ? 'hit' : ''}">${reps} / ${S.target}</span></div>
+  <div class="row"><button id="loop" class="${looping ? 'on main' : 'main'}" aria-pressed="${looping}">${looping ? 'Stop' : 'Loop'}</button><button id="setb" aria-pressed="${pickB}">${pickB ? 'Tap sentence B' : 'Set B'}</button><button id="playall">Play story</button></div>
+  <div class="row"><div class="seg" style="grid-template-columns:1fr 1fr;flex:1 1 104px" role="group" aria-label="Speed">${Object.entries(SPEEDS).map(([k, t]) => `<button data-speed="${k}" aria-pressed="${!S.ramp && S.speed === k}"${S.ramp ? ' disabled' : ''}>${t}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="ramp"${S.ramp ? ' checked' : ''}>Ramp</label>
+  <div class="tgt" aria-label="Target repeats"><button id="tminus" aria-label="Fewer repeats">−</button><b id="target">${S.target}</b><button id="tplus" aria-label="More repeats">+</button></div></div>`;
+  $('loop').onclick = () => looping ? stopLoop(s) : startLoop(s);
+  $('setb').onclick = () => { pickB = !pickB; looper(s); say(pickB ? 'Tap the last sentence of the loop.' : 'Single sentence loop.'); };
+  $('playall').onclick = () => playAll(s);
+  $looper.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { S.speed = b.dataset.speed; save(); looper(s); });
+  $('ramp').onchange = e => { S.ramp = e.target.checked; save(); looper(s); };
+  $('tminus').onclick = () => { S.target = Math.max(1, S.target - 1); save(); looper(s); };
+  $('tplus').onclick = () => { S.target = Math.min(50, S.target + 1); save(); looper(s); };
+}
+async function startLoop(s) {
+  stopAudio(); const id = run; looping = true; reps = 0; range(); looper(s);
+  while (id === run && reps < S.target) {
+    const ok = await playRange(s, sel.a, sel.b, speedFor(reps), id); if (!ok) return;
+    reps++; rec(s.id).reps++; save();
+    if (reps < S.target) { looper(s); await pause(600); }
+  }
+  if (id !== run) return;
+  looping = false; mark(-1); looper(s); say(`Done: ${reps} repeats.`);
+}
+function stopLoop(s) { stopAudio(); looping = false; mark(-1); looper(s); }
+async function playAll(s) {
+  stopAudio(); const id = run; looping = false; looper(s);
+  const ok = await playRange(s, 0, s.lines.length - 1, S.ramp ? 'n' : S.speed, id); if (ok) mark(-1);
+}
+
+/* ---------- routing ---------- */
+function route() {
+  stopAudio(); clearInterval(tick); showEn = new Set(); enAll = false; sel = { a: 0, b: 0 };
+  story = byId[decodeURIComponent(location.hash.slice(1))] || null;
+  if (!story) { document.title = 'Graded Stories'; home(); scrollTo(0, 0); return; }
+  document.title = `${story.title}, Graded Stories`;
+  isDone(story.id) ? study(story) : intro(story); scrollTo(0, 0);
+}
+async function copy() {
+  const d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, box = $('copied');
+  const done = STORIES.filter(s => isDone(s.id));
+  const text = `### ${iso}: Graded Stories\n- Done: ${done.length}/30 (${done.map(s => `${s.n} ${s.title} ${S.stories[s.id].gist.join('/')}`).join('; ')})\n- Shadowing reps: ${Object.values(S.stories).reduce((t, r) => t + r.reps, 0)}\n- Backfill words: ${done.map(s => S.stories[s.id].word).filter(Boolean).join(', ') || 'none'}`;
+  try { await navigator.clipboard.writeText(text); box.innerHTML = '<p class="note">Copied. Paste it into your practice log.</p>'; }
+  catch (e) { box.innerHTML = '<p class="note">Copying was blocked. Select the text below instead.</p><textarea rows="5" readonly></textarea>'; const a = box.querySelector('textarea'); a.value = text; a.focus(); a.select(); }
+}
+addEventListener('hashchange', route);
+addEventListener('storage', e => { if (e.key === KEY) { load(); if (view === 'home') home(); } });
+load(); route();
+}
+</script>
+</body>
+</html>
