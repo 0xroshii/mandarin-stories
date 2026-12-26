@@ -10,9 +10,9 @@ def page(site):
         assert s.count(f'/*{mark}*/') == 1, mark
         s = s.replace(f'/*{mark}*/', text)
     return s
-head = '''<meta name="description" content="Graded Mandarin micro-stories with a one-pass gist check and a sentence shadowing looper.">
+head = '''<meta name="description" content="Play 30 Mandarin micro-stories, hear each line and check understanding with three quick questions.">
 <meta property="og:title" content="Graded Stories">
-<meta property="og:description" content="30 short Mandarin stories built on the HSK 1 words, with a shadowing looper.">
+<meta property="og:description" content="30 short Mandarin stories: listen, choose and save a tricky word.">
 <meta property="og:image" content="https://0xroshii.github.io/mandarin-stories/icon.png">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">

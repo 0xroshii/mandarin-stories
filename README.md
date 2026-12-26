@@ -2,10 +2,9 @@
 
 30 short Mandarin stories in five levels, built on the HSK 1 words.
 
-- **Listen once for the gist.** Hear the whole story with no pausing and no English, then answer quick questions.
-- **Then shadow it.** Loop one sentence or a run of sentences at 0.75x or 1.0x, with a repeat counter. Ramp starts slow and ends at normal speed.
-- **Less help as you improve:** Pinyin + Hanzi, Hanzi only, or Ears only.
-- **Shared missed words.** Save one word per story and the other Mandarin games bring it back (`shared.js`).
+- **Pick a story and play.** Dialogue is visible immediately; tap a line to hear it again or EN to peek at its translation and grammar note. Change between 0.75× and 1.0× playback and Pinyin + Hanzi, Hanzi only, or Ears only.
+- **Check understanding.** Answer three quick questions, one at a time. Each choice gets immediate feedback; replay a story line if you need a clue. Playback automatically opens the quiz when the story finishes, or tap Quiz me at any time.
+- **Finish the round.** See your score, tap one tricky word to add it to the shared missed-words list (`shared.js`), and start the next story. Review & loop lines is optional after the round; it tracks shadowing repetitions without a fixed dock.
 - **Private.** Progress is saved only in your browser.
 
 Lines are recorded neural voices. A missing clip uses your device's Mandarin (`zh-CN`) voice.
