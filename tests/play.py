@@ -224,12 +224,33 @@ with sync_playwright() as p:
         url = (r / 'dist/mandarin-stories.html').as_uri()
         c7, g7 = ctx(b, fast=False, url=url)
         assert g7.locator('.story').count() == 30
+        reqs = []
+        g7.on('request', lambda q: reqs.append(q.url))
         g7.goto(url + '#' + s1['id'])
-        g7.locator('.line[data-i="0"]').click()
-        g7.wait_for_function('player.ended', timeout=20000)
-        assert g7.evaluate('said') == [] and g7.evaluate('player.src').endswith('audio/hello-xiaomei/01-n.mp3')
+        hz = g7.evaluate('STORIES[0].lines.map(l=>l.hz)')
+        # one tap, speak() must be reached synchronously (iOS drops it once the gesture is gone)
+        assert g7.evaluate("(()=>{said.length=0;document.querySelector('.line[data-i=\"0\"]').click();return said.length})()") == 1
+        assert g7.evaluate('said') == [hz[0]] and g7.evaluate("player.getAttribute('src')") is None
+        assert g7.evaluate("(()=>{said.length=0;document.getElementById('play').click();return said.length})()") == 1
+        assert g7.locator('#play').inner_text() == 'Pause'
+        g7.click('#play')
+        assert g7.locator('#play').inner_text() == 'Resume'
+        n = g7.evaluate('said.length')
+        assert g7.evaluate("(()=>{document.getElementById('play').click();return said.length})()") == n + 1
+        assert g7.locator('#play').inner_text() == 'Pause'
+        g7.click('#quiz-me')
+        assert g7.locator('#clue').inner_text() == '▶ Hear story line'
+        assert g7.evaluate("(()=>{said.length=0;document.getElementById('clue').click();return said.length})()") == 1
+        assert g7.locator('#clue').inner_text() == '♪ Playing…' and g7.locator('#clue-line').is_visible()
+        assert hz[0] in g7.locator('#clue-line').inner_text()
+        fit(g7, '375x667 clue playing')
+        g7.click('#clue')
+        assert g7.locator('#clue').inner_text() == '▶ Hear story line' and not g7.locator('#clue-line').is_visible()
+        g7.click('#clue')
+        g7.wait_for_function("document.getElementById('clue').textContent.startsWith('▶')", timeout=20000)
+        assert not [u for u in reqs if 'audio/' in u], reqs
         c7.close()
-    check('edge', 'offline dist plays ../audio clip', offline)
+    check('edge', 'offline dist speaks synchronously with no audio/ requests; clue feedback; pause/resume', offline)
 
     if PART == 'all':
         check('all', 'zero JS console errors', lambda: (_ for _ in ()).throw(AssertionError(errors)) if errors else None)

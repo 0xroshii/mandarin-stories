@@ -1,5 +1,5 @@
-"""Join the source files into index.html (served next to audio/) and dist/mandarin-stories.html (one offline file that
-looks for ../audio/ and falls back to the browser's own voice when a clip is missing)."""
+"""Join the source files into index.html (served next to audio/) and dist/mandarin-stories.html (one offline file with no audio
+folder, so it speaks every line with the browser's own voice)."""
 import json
 from pathlib import Path
 r = Path(__file__).parent
@@ -19,5 +19,5 @@ head = '''<meta name="description" content="Play 30 Mandarin micro-stories, hear
 '''
 (r/'index.html').write_text(page({'back': '', 'audio': 'audio/'}).replace('<title>', head + '<title>', 1))
 (r/'dist').mkdir(exist_ok=True)
-(r/'dist/mandarin-stories.html').write_text(page({'back': './index.html', 'audio': '../audio/'}))
+(r/'dist/mandarin-stories.html').write_text(page({'back': './index.html', 'audio': ''}))
 print(len((r/'index.html').read_text()), 'characters')

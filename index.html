@@ -667,16 +667,17 @@ const isDone = id => !!(S.stories[id] && S.stories[id].gist);
 let voice = null;
 function pickVoice() { try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || null; } catch (e) {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const hush = () => { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
 const clip = (s, i, speed) => `${SITE.audio}${s.id}/${String(i + 1).padStart(2, '0')}-${speed}.mp3`;
 let run = 0, finish = null, guard = 0;
 function stopAudio() { run++; const f = finish; finish = null; clearTimeout(guard); player.onended = player.onerror = null; try { player.pause(); } catch (e) {} hush(); if (f) f('stop'); }
 function speak(text, speed, done) {
   const hz = text.replace(/[A-Za-z]+/g, '').replace(/\s/g, ''), ms = Math.max(1200, hz.length * (speed === 's' ? 420 : 300));
-  guard = setTimeout(() => done('voice'), ms + 800);
+  const g = guard = setTimeout(() => done('voice'), ms + 800);
   if (!('speechSynthesis' in window)) return;
-  hush(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; if (voice) u.voice = voice; u.rate = speed === 's' ? .65 : .9;
-  u.onend = () => { clearTimeout(guard); done('voice'); }; speechSynthesis.speak(u);
+  if (!voice) pickVoice();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; if (voice) u.voice = voice; u.rate = speed === 's' ? .65 : .9;
+  u.onend = u.onerror = () => { clearTimeout(g); done('voice'); }; speechSynthesis.speak(u);
 }
 function playLine(s, i, speed) {
   return new Promise(resolve => {
@@ -684,6 +685,7 @@ function playLine(s, i, speed) {
     const end = how => { if (over) return; over = true; clearTimeout(guard); player.onended = player.onerror = null; if (finish === end) finish = null; resolve(how); };
     const fallback = () => { if (over || fell) return; fell = true; player.onended = player.onerror = null; speak(s.lines[i].hz, speed, end); };
     finish = end;
+    if (!SITE.audio) { speak(s.lines[i].hz, speed, end); return; }
     player.onended = () => end('audio');
     player.onerror = fallback;
     player.src = clip(s, i, speed); player.dataset.line = i;
@@ -738,14 +740,18 @@ function scene(s) {
   <label class="assist-label" for="assist">Reading help</label><select id="assist" aria-label="Reading help">${LADDER.map((x, i) => `<option value="${i}"${S.ladder === i ? ' selected' : ''}>${x}</option>`).join('')}</select>
   <button id="quiz-me" class="quiz-link">Quiz me →</button>${lines(s)}`;
   wireBack(); wireLines(s);
-  $('play').onclick = () => { if (paused) { paused = false; player.play(); controls(s); } else if (playing) { paused = true; player.pause(); controls(s); } else playStory(s); };
+  $('play').onclick = () => {
+    if (paused) { paused = false; if (SITE.audio) { player.play(); controls(s); } else playStory(s, Math.max(0, active)); }
+    else if (playing) { paused = true; if (SITE.audio) player.pause(); else stopAudio(); controls(s); }
+    else playStory(s);
+  };
   $('speed').onclick = () => { S.speed = S.speed === 'n' ? 's' : 'n'; save(); if (playing || paused) { halt(); controls(s); } else controls(s); };
   $('assist').onchange = e => { S.ladder = +e.target.value; save(); redrawLines(s); say(`Assist: ${LADDER[S.ladder]}`); };
   $('quiz-me').onclick = () => quiz(s);
 }
-async function playStory(s) {
+async function playStory(s, from = 0) {
   halt(); playing = true; const id = run; controls(s);
-  for (let i = 0; i < s.lines.length; i++) {
+  for (let i = from; i < s.lines.length; i++) {
     if (id !== run || view !== 'scene') return;
     mark(i); const how = await playLine(s, i, S.speed);
     if (how === 'stop' || id !== run) return;
@@ -758,7 +764,14 @@ async function single(s, i) {
   await playLine(s, i, S.speed);
   if (id === run) { if (view === 'scene') controls(s); else mark(-1); }
 }
-let qi = 0, answers = [], selected = 0, looping = false, reps = 0;
+let qi = 0, answers = [], selected = 0, looping = false, reps = 0, clueBusy = false, clueRun = 0;
+function paintClue(s, i) {
+  clueBusy = i >= 0; const b = $('clue'), n = $('clue-line'); if (!b) return;
+  b.textContent = clueBusy ? '♪ Playing…' : '▶ Hear story line'; b.setAttribute('aria-pressed', clueBusy);
+  const l = clueBusy ? s.lines[i] : null, noVoice = clueBusy && !SITE.audio && !('speechSynthesis' in window);
+  n.textContent = noVoice ? 'This browser can’t speak Mandarin, so there is no sound here.' : !l ? '' : S.ladder === 2 ? `♪ Line ${i + 1}` : S.ladder === 0 ? `${l.py} · ${l.hz}` : l.hz;
+  n.hidden = !n.textContent;
+}
 function quiz(s) { halt(); view = 'quiz'; qi = 0; answers = []; drawQuiz(s); }
 function drawQuiz(s) {
   const g = s.gist[qi], answer = answers[qi], picked = answer !== undefined;
@@ -766,9 +779,16 @@ function drawQuiz(s) {
   $app.innerHTML = `${header(s)}<section class="card quiz-card"><p class="eyebrow">Question ${qi + 1} of ${s.gist.length}</p><div class="bar"><i style="width:${100 * qi / s.gist.length}%"></i></div>
   <h1>${esc(g.q)}</h1><div class="q">${g.a.map((a, ai) => `<button data-a="${ai}" class="${picked ? ai === g.ok ? 'right' : ai === answer ? 'wrong' : '' : ''}"${picked ? ' disabled' : ''}>${esc(a)}</button>`).join('')}</div>
   ${picked ? `<p id="feedback" class="feedback ${answer === g.ok ? 'correct' : 'incorrect'}" role="status">${answer === g.ok ? '✓ Right!' : `Not quite. Answer: ${esc(g.a[g.ok])}`}</p>` : ''}
-  <button id="clue">▶ Hear story line</button><button class="main" id="next"${picked ? '' : ' disabled'}>${qi === s.gist.length - 1 ? 'See results' : 'Next question →'}</button></section>`;
+  <button id="clue" aria-pressed="${clueBusy}">${clueBusy ? '♪ Playing…' : '▶ Hear story line'}</button><p id="clue-line" class="small" role="status" hidden></p><button class="main" id="next"${picked ? '' : ' disabled'}>${qi === s.gist.length - 1 ? 'See results' : 'Next question →'}</button></section>`;
   wireBack(); on('[data-a]', b => { answers[qi] = +b.dataset.a; drawQuiz(s); });
-  $('clue').onclick = () => { stopAudio(); playLine(s, Math.min(s.lines.length - 1, Math.floor(qi * s.lines.length / s.gist.length)), S.speed); };
+  $('clue').onclick = () => {
+    const was = clueBusy; stopAudio(); const id = ++clueRun;
+    if (was) { paintClue(s, -1); return; }
+    const i = Math.min(s.lines.length - 1, Math.floor(qi * s.lines.length / s.gist.length));
+    paintClue(s, i);
+    playLine(s, i, S.speed).then(() => { if (id === clueRun) paintClue(s, -1); });
+  };
+  if (clueBusy) paintClue(s, Math.min(s.lines.length - 1, Math.floor(qi * s.lines.length / s.gist.length)));
   $('next').onclick = () => { stopAudio(); if (++qi < s.gist.length) drawQuiz(s); else complete(s); };
 }
 const allWords = s => [...s.words, ...s.bonus.filter(b => !s.words.some(w => w.hz === b.hz))];
