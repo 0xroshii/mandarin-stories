@@ -64,43 +64,122 @@ function mark(i) {
   if (el && view === 'scene') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function halt() { stopAudio(); playing = paused = false; mark(-1); }
+const PORTRAITS = {
+  R: 'roshi', N: 'roshi', M: 'xiaomei', B: 'shopkeeper', G: 'wang',
+  K: 'customer', L: 'teacher', D: 'driver', W: 'server'
+};
+const COVERS = ['street', 'delivery', 'desk', 'shenzhen', 'hawaii'];
+// Pick neutral settings where the location or activity is a quiz answer.
+const SCENES = {
+  'hello-xiaomei': 'cafe', 'water-and-beer': 'cafe', 'cute-cats': 'apartment',
+  'how-much': 'street', 'taxi-slowly': 'street', 'ice-cream-day': 'cafe',
+  'first-delivery': 'delivery', 'can-you-drive': 'delivery', 'movie-time': 'street',
+  'what-are-you-doing': 'street', 'a-bit-expensive': 'street', 'on-the-road': 'delivery',
+  'no-more-coke': 'gym', 'been-to-hawaii': 'hawaii', 'day-trade': 'desk',
+  'cafe-de': 'cafe', 'compare-gym': 'gym', 'three-months': 'desk',
+  'dinner-ba': 'apartment', 'early-late': 'delivery', 'lost-cat-wechat': 'street',
+  'shenzhen-motors': 'shenzhen', 'supplier-voice': 'shenzhen', 'phone-broken': 'shenzhen',
+  'rainy-rush': 'delivery', 'one-word-a-day': 'desk', 'coffee-and-charts': 'cafe',
+  'beach-plan': 'cafe', 'if-i-go-to-china': 'desk', 'roshi-day': 'desk'
+};
+const book = `<svg viewBox="0 0 32 32" aria-hidden="true" class="book" fill="currentColor">
+  <path d="M1 7Q9 5 15 10V28Q9 24 1 26ZM31 7Q23 5 17 10V28Q23 24 31 26Z"/>
+  <path fill="#efac43" d="M21 5h6v14l-3-3-3 3z"/></svg>`;
+// One ink seal per level: cup, scooter, notebook, chip, sunrise.
+const SEALS = [
+  '<path d="M12 22h20v4a10 10 0 0 1-20 0zM32 23h2a4 4 0 0 1 0 8h-3M12 37h23M19 18c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/>',
+  '<circle cx="14" cy="32" r="4"/><circle cx="34" cy="32" r="4"/><path d="M10 26q3-7 11-5l3 9h3l5-7M27 14h4l3 14M11 18h10v-6H11z"/>',
+  '<rect x="15" y="11" width="20" height="26" rx="3"/><path d="M12 17h6m-6 7h6m-6 7h6m3-7 3 3 6-7"/>',
+  '<rect x="15" y="15" width="18" height="18" rx="3"/><path d="M20 11v4m8-4v4m-8 18v4m8-4v4M11 20h4m-4 8h4m18-8h4m-4 8h4M21 21h6v6h-6z"/>',
+  '<path d="M10 27h28M16 27a8 8 0 0 1 16 0m-8-15v3m-9 0 2 3m16-3-2 3M14 32q3-2 6 0t6 0 6 0"/>'
+];
+function stamp(level) {
+  return `<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="22"/>${SEALS[level - 1]}</svg>`;
+}
+function portrait(key) {
+  return `<img class="portrait" alt="" src="${ART[PORTRAITS[key]]}">`;
+}
+function panorama(name) {
+  return `<img class="panorama ${name}" alt="" src="${ART[name]}">`;
+}
+function feature(s, started) {
+  const cast = [...new Set(s.lines.map(l => l.speaker === 'N' ? 'R' : l.speaker))];
+  return `<section class="feature">
+    <div class="painting">${panorama(SCENES[s.id])}<div class="cast">${cast.slice(0, 2).map(portrait).join('')}</div></div>
+    <div class="caption">
+      <p class="kicker">Level ${s.level} · Story ${s.n} · ${s.lines.length} lines</p>
+      <h2 lang="zh-CN">${esc(s.title)}</h2><p>${esc(s.en)}</p>
+      <button class="main" id="listen">${started ? 'Continue' : 'Start'} listening</button>
+    </div>
+  </section>`;
+}
+function chapter(l) {
+  const group = STORIES.filter(s => s.level === l.n);
+  const count = group.filter(s => isDone(s.id)).length;
+  return `<section class="chapter" data-level="${l.n}">
+    <div class="cover">${panorama(COVERS[l.n - 1])}
+      <div><p class="kicker">Level ${l.n}</p><h2>${esc(l.name)}</h2></div>
+      <span class="tally">${count === group.length ? stamp(l.n) : ''}${count} / ${group.length}</span>
+    </div>
+    ${group.map(s => {
+      const gist = S.stories[s.id]?.gist;
+      return `<button class="story" data-go="${s.id}">
+        <i>${s.n}</i><span><b lang="zh-CN">${esc(s.title)}</b><small>${esc(s.en)} · ${s.lines.length} lines</small></span>
+        ${gist ? `<em class="done">${stamp(l.n)}${gist[0]}/${gist[1]}</em>` : ''}
+      </button>`;
+    }).join('')}
+  </section>`;
+}
 function home() {
-  view = 'home'; $app.className = '';
+  view = 'home'; $app.className = 'library';
   const done = STORIES.filter(s => isDone(s.id)), next = STORIES.find(s => !isDone(s.id));
-  $app.innerHTML = `${SITE.back ? `<a href="${SITE.back}">All games</a>` : ''}
-  <section class="sheet"><b id="done-count">${done.length}</b><h1>Graded Stories</h1><p>${done.length} of 30 stories complete · Listen, choose, keep a word.</p></section>
+  const back = SITE.back ? `<a href="${SITE.back}" aria-label="All games" title="All games">‹</a>` : book;
+  $app.innerHTML = `<header class="sheet">${back}<h1>Graded Stories</h1>
+    <span class="progress"><b id="done-count">${done.length}</b> / ${STORIES.length}<span class="assist-label"> stories complete</span></span></header>
   ${canSave ? '' : '<p class="note">This browser is not saving progress.</p>'}
-  ${next ? `<button class="main" data-go="${next.id}">${done.length ? 'Next' : 'Start'}: ${next.n}. ${esc(next.title)}</button>` : '<p class="note">All 30 stories complete. Pick one to replay.</p>'}
-  ${LEVELS.map(l => `<section class="card" data-level="${l.n}"><h2>Level ${l.n} · ${esc(l.name)}</h2>
-  ${STORIES.filter(s => s.level === l.n).map(s => { const r = S.stories[s.id]; return `<button class="story" data-go="${s.id}"><i>${s.n}</i><span>${esc(s.title)}<small>${esc(s.en)} · ${s.lines.length} lines</small></span>${r && r.gist ? `<em class="done">${r.gist[0]}/${r.gist[1]}</em>` : ''}</button>`; }).join('')}</section>`).join('')}
+  ${next ? feature(next, done.length) : '<p class="note">All 30 stories complete. Pick one to replay.</p>'}
+  ${LEVELS.map(chapter).join('')}
   ${done.length ? '<button id="copy">Copy my progress</button><div id="copied"></div>' : ''}`;
   on('[data-go]', b => { location.hash = b.dataset.go; });
+  // Enter the reader and start audio in this same tap, including on iOS.
+  if (next) $('listen').onclick = () => {
+    location.hash = next.id;
+    route();
+    playStory(next);
+  };
   const c = $('copy'); if (c) c.onclick = copy;
 }
+
 function header(s) { return `<div class="top"><button id="back" aria-label="Back to Stories">‹ Stories</button><span><b lang="zh-CN">${esc(s.title)}</b><small>Level ${s.level} · Story ${s.n}</small></span></div>`; }
-function lineHtml(l, i) {
+function lineHtml(l, i, list) {
+  const key = l.speaker;
+  const first = !i || list[i - 1].speaker !== key;
+  const avatar = first && S.ladder !== 2 ? `<span class="avatar">${portrait(key)}${key === 'N' ? book : ''}</span>` : '';
   const text = S.ladder === 2 ? `<span class="blind">♪ <span class="small">Line ${i + 1} · tap to hear</span></span>` : `${S.ladder === 0 ? `<span class="py">${esc(l.py)}</span>` : ''}<span class="hz" lang="zh-CN">${esc(l.hz)}</span>`;
-  return `<li><button class="line${active === i ? ' on' : ''}" data-i="${i}" aria-label="Play line ${i + 1}"><span class="who">${esc(CAST[l.speaker].name)}</span>${text}${showEn.has(i) ? `<span class="en">${esc(l.en)}</span>${l.note ? `<span class="why">${esc(l.note)}</span>` : ''}` : ''}</button><button class="entap" data-en="${i}" aria-pressed="${showEn.has(i)}" aria-label="English for line ${i + 1}">EN</button></li>`;
+  return `<li data-speaker="${key}"><button class="line${active === i ? ' on' : ''}" data-i="${i}" aria-label="Play line ${i + 1}"><span class="who">${avatar}${esc(CAST[key].name)}</span>${text}${showEn.has(i) ? `<span class="en">${esc(l.en)}</span>${l.note ? `<span class="why">${esc(l.note)}</span>` : ''}` : ''}</button><button class="entap" data-en="${i}" aria-pressed="${showEn.has(i)}" aria-label="English for line ${i + 1}">EN</button></li>`;
 }
 function lines(s) { return `<ol class="lines">${s.lines.map(lineHtml).join('')}</ol>`; }
 function wireBack() { $('back').onclick = () => { if (location.hash) location.hash = ''; else home(); }; }
 function wireLines(s, review = false) {
   on('.line', b => { const i = +b.dataset.i; if (review) { halt(); looping = false; selected = i; drawReview(s); single(s, i); } else single(s, i); });
-  on('.entap', b => { const i = +b.dataset.en; showEn.has(i) ? showEn.delete(i) : showEn.add(i); const li = b.parentElement; li.outerHTML = lineHtml(s.lines[i], i); wireLines(s, review); });
+  on('.entap', b => { const i = +b.dataset.en; showEn.has(i) ? showEn.delete(i) : showEn.add(i); const li = b.parentElement; li.outerHTML = lineHtml(s.lines[i], i, s.lines); wireLines(s, review); });
 }
 function redrawLines(s) {
   const ol = $app.querySelector('.lines'); if (ol) { ol.outerHTML = lines(s); wireLines(s, view === 'review'); }
 }
 function controls(s) {
   $('play').textContent = paused ? 'Resume' : playing ? 'Pause' : active >= 0 ? 'Replay story' : 'Play story';
+  $('play').dataset.state = playing && !paused ? 'playing' : 'idle';
   $('speed').textContent = SPEEDS[S.speed];
   $('speed').setAttribute('aria-label', `Speed ${SPEEDS[S.speed]}. Tap to change`);
 }
 function scene(s) {
   halt(); view = 'scene'; $app.className = 'scene'; active = -1;
-  $app.innerHTML = `${header(s)}<div class="scene-controls"><button class="main" id="play">Play story</button><button id="speed" aria-label="Speed ${SPEEDS[S.speed]}. Tap to change">${SPEEDS[S.speed]}</button></div>
-  <label class="assist-label" for="assist">Reading help</label><select id="assist" aria-label="Reading help">${LADDER.map((x, i) => `<option value="${i}"${S.ladder === i ? ' selected' : ''}>${x}</option>`).join('')}</select>
-  <button id="quiz-me" class="quiz-link">Quiz me →</button>${lines(s)}`;
+  $app.innerHTML = `${header(s)}
+  <div class="banner"${S.ladder === 2 ? ' hidden' : ''}>${panorama(SCENES[s.id])}</div>
+  <div class="deck"><div class="scene-controls"><button class="main" id="play">Play story</button><button id="speed" aria-label="Speed ${SPEEDS[S.speed]}. Tap to change">${SPEEDS[S.speed]}</button></div>
+  <div class="scene-controls"><label class="assist-label" for="assist">Reading help</label><select id="assist" aria-label="Reading help">${LADDER.map((x, i) => `<option value="${i}"${S.ladder === i ? ' selected' : ''}>${x}</option>`).join('')}</select>
+  <button id="quiz-me" class="quiz-link">Quiz me →</button></div></div>${lines(s)}`;
   wireBack(); wireLines(s);
   $('play').onclick = () => {
     if (paused) { paused = false; if (SITE.audio) { player.play(); controls(s); } else playStory(s, Math.max(0, active)); }
@@ -108,7 +187,7 @@ function scene(s) {
     else playStory(s);
   };
   $('speed').onclick = () => { S.speed = S.speed === 'n' ? 's' : 'n'; save(); if (playing || paused) { halt(); controls(s); } else controls(s); };
-  $('assist').onchange = e => { S.ladder = +e.target.value; save(); redrawLines(s); say(`Assist: ${LADDER[S.ladder]}`); };
+  $('assist').onchange = e => { S.ladder = +e.target.value; save(); $app.querySelector('.banner').hidden = S.ladder === 2; redrawLines(s); say(`Assist: ${LADDER[S.ladder]}`); };
   $('quiz-me').onclick = () => quiz(s);
 }
 async function playStory(s, from = 0) {
@@ -163,7 +242,7 @@ function complete(s) {
 function drawComplete(s, score) {
   view = 'complete'; $app.className = 'complete-view';
   const saved = (S.stories[s.id] || {}).word, next = STORIES[(STORIES.indexOf(s) + 1) % STORIES.length];
-  $app.innerHTML = `${header(s)}<section class="card result"><p class="eyebrow">Round complete</p><h1 id="score">${score} / ${s.gist.length}</h1><p>Nice listening. Keep one tricky word for later.</p>
+  $app.innerHTML = `${header(s)}<section class="card result"><div class="award"><div><p class="eyebrow">Round complete</p><h1 id="score">${score} / ${s.gist.length}</h1></div>${stamp(s.level)}</div><p>Nice listening. Keep one tricky word for later.</p>
   <div class="words">${allWords(s).map(w => `<button data-word="${esc(w.hz)}" aria-pressed="${saved === w.hz}"${saved ? ' disabled' : ''}><span lang="zh-CN">${esc(w.hz)}</span> ${esc(w.py)}<small>${esc(w.en)}</small></button>`).join('')}</div>
   ${saved ? `<p class="note" id="word-saved">Saved ${esc(saved)} to missed words.</p>` : ''}
   <button class="main" id="next-story">Next story →</button><button id="review">Review & loop lines</button></section>`;
@@ -204,7 +283,11 @@ async function copy() {
   try { await navigator.clipboard.writeText(text); box.innerHTML = '<p class="note">Copied. Paste it into your practice log.</p>'; }
   catch (e) { box.innerHTML = '<p class="note">Copying was blocked. Select the text below instead.</p><textarea rows="5" readonly></textarea>'; const a = box.querySelector('textarea'); a.value = text; a.focus(); a.select(); }
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => {
+  // The hero already routed synchronously. Don't restart its first line.
+  if (view === 'scene' && location.hash === '#' + story.id) return;
+  route();
+});
 addEventListener('storage', e => { if (e.key === KEY) { load(); if (view === 'home') home(); } });
 load(); route();
 }
