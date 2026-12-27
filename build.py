@@ -15,11 +15,14 @@ for folder, limit in [('portraits', 5000), ('scenes', 20000)]:
         assert image.stem not in art and 0 < len(data) <= limit, image
         art[image.stem] = 'data:image/webp;base64,' + b64encode(data).decode('ascii')
 
+packs = '\n'.join((r / 'packs' / f'{lang}.js').read_text() for lang in ('th-TH', 'el-GR'))
+
 def page(site):
     s = (r/'app.html').read_text()
     for mark, text in (('SITE', f'const SITE = {json.dumps(site)};'), ('SHARED', (r/'shared.js').read_text()),
                        ('ART', 'const ART = ' + json.dumps(art, separators=(',', ':')) + ';'),
-                       ('STORIES', (r/'stories.js').read_text()), ('MAIN', (r/'main.js').read_text())):
+                       ('STORIES', (r/'stories.js').read_text()), ('PACKS', packs),
+                       ('MAIN', (r/'main.js').read_text())):
         assert s.count(f'/*{mark}*/') == 1, mark
         s = s.replace(f'/*{mark}*/', text)
     return s
